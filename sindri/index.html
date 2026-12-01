@@ -289,7 +289,7 @@ function wfName(m) {
   const T = {pro: 'Pro', std: 'Standard', standard: 'Standard', '4k': '4K', turbo: 'Turbo', fast: 'Fast', utility: 'Utility'};
   return [base, ...tiers.map(t => T[t]), ...(series ? ['여러 장'] : [])].join(' · ');
 }
-const LABEL = {prompt: '프롬프트', aspect_ratio: '비율', resolution: '해상도', duration: '길이(초)', generate_audio: '소리도 만들기', sound: '소리', seed: '시드(같은 결과 다시 내기)', batch_size: '장수', num_images: '장수',
+const LABEL = {work: '작업', prompt: '프롬프트', aspect_ratio: '비율', resolution: '해상도', duration: '길이(초)', generate_audio: '소리도 만들기', sound: '소리', seed: '시드(같은 결과 다시 내기)', batch_size: '장수', num_images: '장수',
   quality: '품질', negative_prompt: '빼고 싶은 것', enhance_prompt: '프롬프트 다듬기', cfg_scale: '프롬프트 충실도', bitrate_mode: '화질', output_format: '파일 형식', fps: '초당 프레임',
   camera_movement: '카메라 움직임', moderation: '내용 검사', prompt_extend: '프롬프트 자동 보강', prompt_extend_mode: '보강 방식', enable_thinking: '깊이 생각하기', aigc_watermark: 'AI 워터마크',
   keep_original_sound: '원본 소리 유지', character_orientation: '인물 방향', prompt_optimizer: '프롬프트 다듬기', mode: '방식', shot_type: '샷 종류', multi_shots: '여러 컷', era: '시대',
@@ -352,7 +352,7 @@ async function loadModels() {
   models = (data || []).map(m => ({...m, wfk: wfOf(m)}));
 }
 async function loadGens() {
-  const { data, error } = await SB.from('pt_hf_gen').select('id,at,model,model_path,kind,mode,prompt,purpose,params,est_usd,usd,status,error,files,saved_at').eq('uid', me.id).order('id', {ascending: false}).limit(500);
+  const { data, error } = await SB.from('pt_hf_gen').select('id,at,model,model_path,kind,mode,prompt,purpose,params,est_usd,usd,status,error,files,saved_at,via').eq('uid', me.id).order('at', {ascending: false}).order('id', {ascending: false}).limit(1000);
   if (error) throw error;
   gens = data || [];
   const need = gens.flatMap(g => (g.files || []).map(f => f.path)).filter(p => !urls[p]);
@@ -600,7 +600,7 @@ function closeDlg(cancel) { $dlg.hidden = true; $dlg.innerHTML = ''; }
 function viewer(id) {
   const g = gens.find(x => x.id === id); if (!g) return;
   const files = g.files || [], P = g.params || {};
-  const sets = Object.entries(P).filter(([k, v]) => !['workflow', 'media', 'images', 'from_gen', 'uploads'].includes(k) && v !== '' && v != null && typeof v !== 'object').map(([k, v]) => `${lab(k)} ${v === true ? '켬' : v === false ? '끔' : v}`).join(' · ');
+  const sets = Object.entries(P).filter(([k, v]) => !['workflow', 'media', 'images', 'from_gen', 'uploads', 'source', 'proposal_id', 'slot', 'job', 'src_path', 'cost_usd'].includes(k) && v !== '' && v != null && typeof v !== 'object').map(([k, v]) => `${lab(k)} ${v === true ? '켬' : v === false ? '끔' : v}`).join(' · ');
   const big = files.map(f => urls[f.path] ? ((f.type || '').startsWith('video/') ? `<video src="${esc(urls[f.path])}" controls playsinline autoplay muted loop></video>` : `<img src="${esc(urls[f.path])}" alt="">`) : '').join('');
   const st = /저작권|copyright/i.test(g.error || '') && g.status !== 'completed' ? '저작권 문제로 차단됨(청구 안 됨)'
     : {queued: '차례 기다리는 중', in_progress: '만드는 중', completed: '완료', failed: '만들지 못함(청구 안 됨)', nsfw: '내용 검사에서 거절됨(청구 안 됨)', canceled: '취소됨', error: '오류'}[g.status] || g.status;
@@ -611,7 +611,7 @@ function viewer(id) {
       <div><span class="k">프롬프트</span><p>${esc(g.prompt || '—')}</p></div>
       <div><span class="k">용도</span><p>${esc(g.purpose)}</p></div>
       <div><span class="k">모델</span><p>${esc(g.model)}${sets ? `\n${esc(sets)}` : ''}</p></div>
-      <div><span class="k">상태 · 비용</span><p>${esc(st)} · ${usd(g.status === 'completed' ? g.usd : ['queued', 'in_progress'].includes(g.status) ? g.est_usd : 0)} · ${kst(g.at)}</p></div>
+      <div><span class="k">상태 · 비용</span><p>${esc(st)} · ${g.via === 'gungnir' ? `궁니르 제안서에서 생성 · 약 ${usd(g.est_usd)} (내 한도에서 빠지지 않음)` : usd(g.status === 'completed' ? g.usd : ['queued', 'in_progress'].includes(g.status) ? g.est_usd : 0)} · ${kst(g.at)}</p></div>
       ${g.error && g.status !== 'completed' ? `<div class="err">${esc(g.error)}</div>` : ''}
       <div class="acts">
         ${files.length && urls[files[0].path] ? files.map((f, i) => `<a class="btn hot" href="${esc(urls[f.path])}" download="ai_${g.id}_${i + 1}">다운로드${files.length > 1 ? ' ' + (i + 1) : ''}</a>`).join('') : ''}
