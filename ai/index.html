@@ -102,6 +102,7 @@ const POLL = 60000, STALE = 3 * 3600e3;
 const SVC = {claude: 'Claude Team', claude_api: 'Claude API', vercel: 'Vercel Pro', higgsfield: '힉스필드', apify: 'Apify', console: 'Claude API 콘솔', supabase: 'Supabase'};
 const ORDER = ['claude', 'claude_api', 'higgsfield', 'vercel', 'apify', 'supabase', 'console'];
 let run = null, rows = [], hist = [], lastErr = '', q = '', teamSel = '';
+let sindri = {total: 0, n: 0, by: new Map()};   // 12-04 신드리(회사 힉스필드 API) 이번 달 사용액 — pt_hf_gen 완료분, 궁니르 기록은 usd 0
 
 const usd = (v, d = 0) => v == null ? null : 'US$' + Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
 const U = (v, d = 0, why = '') => v == null ? `<span class="unk">확인 불가${why ? `(${esc(why)})` : ''}</span>` : usd(v, d);
@@ -271,9 +272,16 @@ function people() {
     } else Object.assign(p.act, r.data || {});
     P.set(k, p);
   }
-  return [...P.values()];
+  const all = [...P.values()];
+  for (const [k, v] of sindri.by) {
+    const [nm, tm] = k.split('|');
+    const hit = all.find(p => p.name === nm && p.team === tm) || (all.filter(p => p.name === nm).length === 1 ? all.find(p => p.name === nm) : null);
+    if (hit) hit.hf = (hit.hf || 0) + v;
+    else all.push({name: nm, team: tm || '팀 미지정', emails: new Set(), seats: [], monthly: 0, monthlyUnknown: false, used: null, act: {}, hf: v});
+  }
+  return all;
 }
-const hasAct = p => Object.values(p.act).some(v => Number(v) > 0) || (p.used || 0) > 0;
+const hasAct = p => Object.values(p.act).some(v => Number(v) > 0) || (p.used || 0) > 0 || (p.hf || 0) > 0;
 
 function spark(points) {
   // 한 계열 막대(날짜별 추정 금액) — 마우스를 올리면 그날 값
@@ -299,10 +307,10 @@ function render() {
   // 팀별 합계
   const T = teams.map(t => { const ps = P.filter(p => p.team === t);
     return {t, n: ps.length, seats: ps.reduce((a, p) => a + p.seats.length, 0), monthly: ps.reduce((a, p) => a + p.monthly, 0),
-      unk: ps.some(p => p.monthlyUnknown), used: ps.reduce((a, p) => a + (p.used || 0), 0), active: ps.filter(hasAct).length}; })
+      unk: ps.some(p => p.monthlyUnknown), used: ps.reduce((a, p) => a + (p.used || 0), 0), hf: ps.reduce((a, p) => a + (p.hf || 0), 0), active: ps.filter(hasAct).length}; })
     .sort((a, b) => b.monthly - a.monthly);
   const shown = P.filter(p => (!teamSel || p.team === teamSel) && (!q || (p.name + ' ' + p.team + ' ' + [...p.emails].join(' ')).toLowerCase().includes(q)))
-    .sort((a, b) => b.monthly - a.monthly || (b.used || 0) - (a.used || 0) || a.name.localeCompare(b.name, 'ko'));
+    .sort((a, b) => b.monthly - a.monthly || (b.used || 0) - (a.used || 0) || (b.hf || 0) - (a.hf || 0) || a.name.localeCompare(b.name, 'ko'));
   const byUsd = (a, b) => Number(b.used_usd || 0) - Number(a.used_usd || 0);
   const apiAll = rows.filter(r => r.service === 'claude_api' && r.kind === 'api');
   const real = ad.source === 'Claude 콘솔 실제값';
@@ -345,7 +353,7 @@ function render() {
           : k === 'supabase' ? `${U(r.used_usd, 2)}<span class="sm">이번 주기 현재(${esc(d.cycle_start || '')}부터)</span>`
           : k === 'vercel' ? `${U(r.used_usd, 2)}<span class="sm">사용량(포함 크레딧 ${usd(d.included_credit)}에서 차감)</span>`
           : k === 'apify' ? `${U(r.used_usd, 2)}<span class="sm">선불 ${usd(r.monthly_usd)} 중 · 남은 ${usd(d.prepaid_left, 2)}</span>`
-          : k === 'higgsfield' ? `${d.credits_used != null ? n0(d.credits_used) + ' 크레딧' : '<span class="unk">확인 불가</span>'}<span class="sm">월 ${n0(d.credits_month)} 중 · 남은 ${n0(d.credits_left)}</span>` : U(r.used_usd, 2);
+          : k === 'higgsfield' ? `${d.credits_used != null ? n0(d.credits_used) + ' 크레딧' : '<span class="unk">확인 불가</span>'}<span class="sm">웹 Team 월 ${n0(d.credits_month)} 중 · 남은 ${n0(d.credits_left)}</span><span class="sm"><a href="#hf">신드리(API)</a> 이번 달 ${usd(sindri.total, 2)} · ${n0(sindri.n)}건</span>` : U(r.used_usd, 2);
         const fixedCell = k === 'claude_api' ? `<span class="unk">사용량 과금</span>${cd.api_credit_month ? `<span class="sm">Team 포함 월 ${usd(cd.api_credit_month)} 크레딧</span>` : ''}` : U(r.monthly_usd);
         return `<tr><td><b>${esc(SVC[k])}</b></td><td>${esc(r.plan)}</td><td class="r num">${fixedCell}</td><td class="r num">${usedCell}</td>
           <td class="hide-sm">${d.next_invoice != null ? usd(d.next_invoice) : ''}${d.next_invoice_date ? `<span class="sm">${esc(d.next_invoice_date)}</span>` : d.period ? `<span class="sm">${esc(d.period)}</span>` : ''}</td></tr>`; }).join('')}
@@ -354,9 +362,9 @@ function render() {
   </section>
 
   <section class="panel" id="teams">
-    <h2>팀별 <small>사람 수 · 좌석 · 월 좌석비 · Claude 이번 달 사용 크레딧 · 활용 근거 있는 사람</small></h2>
-    <div class="tw"><table><thead><tr><th>팀</th><th class="r">사람</th><th class="r">좌석</th><th class="r">월 좌석비</th><th class="r hide-sm">Claude 사용</th><th class="r hide-sm">활용 확인</th></tr></thead><tbody>
-      ${T.map(t => `<tr><td><a href="#people" data-team="${esc(t.t)}">${esc(t.t)}</a></td><td class="r num">${t.n}</td><td class="r num">${t.seats}</td><td class="r num">${usd(t.monthly)}${t.unk ? '<span class="sm">일부 확인 불가</span>' : ''}</td><td class="r num hide-sm">${usd(t.used, 2)}</td><td class="r num hide-sm">${t.active}/${t.n}</td></tr>`).join('')}
+    <h2>팀별 <small>사람 수 · 좌석 · 월 좌석비 · Claude 이번 달 사용 크레딧 · 신드리 이번 달 · 활용 근거 있는 사람</small></h2>
+    <div class="tw"><table><thead><tr><th>팀</th><th class="r">사람</th><th class="r">좌석</th><th class="r">월 좌석비</th><th class="r hide-sm">Claude 사용</th><th class="r">신드리</th><th class="r hide-sm">활용 확인</th></tr></thead><tbody>
+      ${T.map(t => `<tr><td><a href="#people" data-team="${esc(t.t)}">${esc(t.t)}</a></td><td class="r num">${t.n}</td><td class="r num">${t.seats}</td><td class="r num">${usd(t.monthly)}${t.unk ? '<span class="sm">일부 확인 불가</span>' : ''}</td><td class="r num hide-sm">${usd(t.used, 2)}</td><td class="r num">${t.hf ? usd(t.hf, 2) : '—'}</td><td class="r num hide-sm">${t.active}/${t.n}</td></tr>`).join('')}
     </tbody></table></div>
     <p class="note">팀은 헤임달 구성원 명단(hd_member)의 부서입니다. 명단에 없는 주소는 「구성원 명단에 없음」으로 따로 묶었습니다.</p>
   </section>
@@ -365,13 +373,14 @@ function render() {
     <h2>직원별 <small>${shown.length}명${teamSel ? ` · ${esc(teamSel)}` : ''}</small></h2>
     <div class="tools"><input id="q" type="search" placeholder="이름·팀·메일 찾기" value="${esc(q)}" aria-label="직원 찾기">
       <select id="team" aria-label="팀 고르기"><option value="">모든 팀</option>${teams.map(t => `<option ${t === teamSel ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
-    <div class="tw"><table><thead><tr><th>이름</th><th>구독 좌석</th><th class="r">월 좌석비</th><th class="r">Claude 이번 달</th><th class="hide-sm">활용(최근 30일${allFull ? '' : ' 상위 목록'})</th></tr></thead><tbody>
+    <div class="tw"><table><thead><tr><th>이름</th><th>구독 좌석</th><th class="r">월 좌석비</th><th class="r">Claude 이번 달</th><th class="r">신드리</th><th class="hide-sm">활용(최근 30일${allFull ? '' : ' 상위 목록'})</th></tr></thead><tbody>
       ${shown.map(p => `<tr><td><b>${esc(p.name)}</b>${p.left ? ' <span class="chip bad" title="' + esc(p.leftSrc) + '">퇴사 · 좌석 정리 필요</span>' : ''}<span class="sm">${esc(p.team)}</span></td><td>${p.seats.map(seatChip).join('') || '<span class="unk">좌석 없음</span>'}</td>
         <td class="r num">${p.seats.length ? usd(p.monthly) : '—'}${p.monthlyUnknown ? '<span class="sm">일부 확인 불가</span>' : ''}</td>
         <td class="r num">${p.used == null ? '—' : usd(p.used, 2)}</td>
+        <td class="r num">${p.hf ? usd(p.hf, 2) : '—'}</td>
         <td class="hide-sm">${actTxt(p) ? esc(actTxt(p)) : p.seats.some(s => s.svc === 'claude') ? `<span class="unk">${(p.used || 0) > 0 ? '사용 크레딧 씀' : allFull ? '최근 30일 활동 기록 없음' : '상위 목록 밖(확인 불가)'}</span>` : '—'}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="note">힉스필드 멤버 ${hd.seats_seen ?? '—'}명 / 전체 ${hd.seats ?? '—'}석을 읽었습니다${hd.seats && hd.seats_seen < hd.seats ? '(일부는 읽지 못함)' : ''}. 멤버별 크레딧 사용은 Enterprise 요금제 전용이라 확인 불가입니다.</p>
+    <p class="note">힉스필드 멤버 ${hd.seats_seen ?? '—'}명 / 전체 ${hd.seats ?? '—'}석을 읽었습니다${hd.seats && hd.seats_seen < hd.seats ? '(일부는 읽지 못함)' : ''}. 웹 Team 멤버별 크레딧 사용은 Enterprise 요금제 전용이라 확인 불가입니다. 「신드리」 칸은 회사 힉스필드 API로 이번 달 만든 금액입니다(궁니르 제안서 이미지 제외).</p>
   </section>
 
   <div class="grid2">
@@ -471,11 +480,16 @@ async function load() {
   if (r1.error) { lastErr = r1.error.message; if (run) render(); else $app.innerHTML = `<div class="gate"><h1>AI 구독 현황</h1><p>읽기 오류: ${esc(lastErr)}</p></div>`; return; }
   if (!r1.data.length) { $app.innerHTML = `<div class="gate"><h1>AI 구독 현황</h1><p>이 화면을 볼 수 있는 권한이 없거나 아직 수집 기록이 없습니다.<br>필요하면 AX팀 김현우에게 요청해 주세요.</p><a class="pt-btn" href="../">이그드라실로 돌아가기</a></div>`; return false; }
   const latest = r1.data[0];
-  const [r2, r3] = await Promise.all([
+  const k = new Date(Date.now() + 9 * 3600e3), m0 = new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), 1) - 9 * 3600e3).toISOString();
+  const [r2, r3, r4] = await Promise.all([
     SB.from('pt_ai_usage_snapshot').select('service,kind,email,name,team,company,plan,monthly_usd,used_usd,tokens,data,note').eq('run_at', latest.run_at).limit(2000),
-    SB.from('pt_ai_usage_snapshot').select('run_at,used_usd').eq('service', 'claude').eq('kind', 'service').gte('run_at', new Date(Date.now() - 31 * 86400e3).toISOString()).order('run_at').limit(1000)]);
+    SB.from('pt_ai_usage_snapshot').select('run_at,used_usd').eq('service', 'claude').eq('kind', 'service').gte('run_at', new Date(Date.now() - 31 * 86400e3).toISOString()).order('run_at').limit(1000),
+    SB.from('pt_hf_gen').select('name,team,usd').eq('status', 'completed').neq('via', 'gungnir').gte('at', m0).gt('usd', 0).limit(5000)]);
   if (r2.error) { lastErr = r2.error.message; if (run) render(); return; }
   lastErr = ''; run = latest; rows = r2.data || []; hist = r3.data || [];
+  if (!r4.error) { const by = new Map(); let total = 0;
+    for (const g of r4.data || []) { const u = Number(g.usd) || 0, key = (g.name || '이름 없음') + '|' + (g.team || ''); total += u; by.set(key, (by.get(key) || 0) + u); }
+    sindri = {total, n: (r4.data || []).length, by}; }
   render(); return true;
 }
 
