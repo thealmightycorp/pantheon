@@ -126,6 +126,7 @@ canvas{display:block;width:100%;min-height:0}
 .log div b{color:var(--text);font-weight:600}
 .log div.real b{color:var(--ok)}
 .log time{color:var(--faint);margin-right:7px}
+.log i.ex{font-style:normal;font-size:11px;color:var(--faint);border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-right:6px}
 
 /* 아래: 서버 현황판 전체 (스크롤) */
 .board{padding:4px 12px 24px;display:flex;flex-direction:column;gap:8px}
@@ -374,8 +375,8 @@ const DONE=['done','fail','failed','error','cancel','canceled','cancelled'];
 const GPS={list:[],listAt:0,idx:0,cache:new Map(),loading:new Set(),makingId:null,curId:null,shown:0,PER:5};
 async function loadList(){
   if(!SB||Date.now()-GPS.listAt<10*60e3)return;
-  const {data}=await SB.from('pt_proposal').select('id').eq('status','done').eq('visibility','team').is('deleted_at',null).order('updated_at',{ascending:false}).limit(10);
-  if(data?.length){GPS.list=data.map(d=>d.id);GPS.listAt=Date.now()}
+  const list=LIVE.snap?.done_list||[];
+  if(list.length){GPS.list=list;GPS.listAt=Date.now()}
 }
 async function loadProposal(id,maxAge=6*3600e3-15*60e3){
   const c=GPS.cache.get(id);
@@ -383,10 +384,10 @@ async function loadProposal(id,maxAge=6*3600e3-15*60e3){
   if(GPS.loading.has(id))return c||null;
   GPS.loading.add(id);
   try{
-    const [{data:p},{data:rows}]=await Promise.all([
-      SB.from('pt_proposal').select('status,visibility').eq('id',id).eq('visibility','team').maybeSingle(),
-      SB.from('pt_image_archive').select('path,kind,slide,created_at').eq('proposal_id',id).or('hidden.is.null,hidden.eq.false').order('created_at',{ascending:false}).limit(300)]);
+    const {data:snap,error}=await SB.rpc('pt_live_snapshot',{p_proposal:id});
+    const p=error?null:snap?.proposal;
     if(!p)return c||null;
+    const rows=p.imgs||[];
     let imgs=[];
     if(rows?.length){
       const {data:signed}=await SB.storage.from('pt-studio').createSignedUrls(rows.map(r=>r.path),6*3600);
@@ -420,34 +421,25 @@ async function poll(){
   const {data:{session}}=await SB.auth.getSession();
   $('#loginBtn').textContent=session?'로그아웃':'실데이터 연결';
   if(!session){LIVE.on=false;LIVE.fresh=false;renderConn();return}
-  const since=new Date(Date.now()-6*3600e3).toISOString();
-  const [st,pj,hj,img,rel,ent,relNew,mk]=await Promise.all([
-    SB.from('pt_server_status').select('at,host,data').order('at',{ascending:false}).limit(1).maybeSingle(),
-    SB.from('pt_proposal_job').select('id,kind,status,result,at,started_at,proposal_id,pt_proposal!inner(visibility)').eq('pt_proposal.visibility','team').not('status','in',`(${DONE.join(',')})`).gte('at',since).order('at',{ascending:false}).limit(3),
-    SB.from('hd_job').select('id,status,duration_sec,created_at,started_at').not('status','in',`(${DONE.join(',')})`).gte('created_at',since).neq('visibility','private').limit(2),
-    SB.from('pt_image_archive').select('id',{count:'exact',head:true}),
-    SB.from('pt_relation').select('id',{count:'exact',head:true}),
-    SB.from('pt_entity').select('id',{count:'exact',head:true}),
-    SB.from('pt_relation').select('id',{count:'exact',head:true}).gte('updated_at',new Date(Date.now()-15*60e3).toISOString()),
-    SB.from('pt_proposal').select('id').neq('status','done').eq('visibility','team').is('deleted_at',null).gte('updated_at',new Date(Date.now()-20*60e3).toISOString()).order('updated_at',{ascending:false}).limit(1),
-  ]);
-  GPS.makingId=((pj.data||[]).find(j=>j.proposal_id)||{}).proposal_id||(mk.data||[])[0]?.id||null;
-  if(st.error||!st.data){LIVE.on=false;LIVE.fresh=false;renderConn(st.error?'계정에 서버 현황 권한이 없어요':'서버 보고가 없어요');return}
-  LIVE.on=true;LIVE.st=st.data.data||null;LIVE.at=st.data.at;LIVE.host=st.data.host;
-  {const {data:cm}=await SB.from('pt_server_cmd').select('at,service,action,status,msg,done_at').gte('at',new Date(Date.now()-86400e3).toISOString()).order('at',{ascending:false}).limit(5);LIVE.cmds=cm||[]}
-  LIVE.fresh=Date.now()-new Date(st.data.at).getTime()<5*60e3;
+  const {data:snap,error}=await SB.rpc('pt_live_snapshot');
+  if(error||!snap){LIVE.on=false;LIVE.fresh=false;renderConn(error?'이 계정은 보기 권한이 없어요':'서버 보고가 없어요');return}
+  LIVE.snap=snap;
+  GPS.makingId=((snap.gjobs||[]).find(j=>j.proposal_id)||{}).proposal_id||snap.making||null;
+  if(!snap.at){LIVE.on=false;LIVE.fresh=false;renderConn('서버 보고가 없어요');return}
+  LIVE.on=true;LIVE.st=snap.data||null;LIVE.at=snap.at;LIVE.cmds=snap.cmds||[];
+  LIVE.fresh=Date.now()-new Date(snap.at).getTime()<5*60e3;
   const running=(LIVE.st?.running||[]);
   const rg=running.find(r=>(r.sys||'').includes('궁니르'));
-  const pj0=(pj.data||[])[0];
+  const pj0=(snap.gjobs||[])[0];
   LIVE.gJob=rg?{what:rg.what||KIND.aside,step:rg.step,progress:rg.progress,id:rg.id}
-          :pj0?{what:KIND[pj0.kind]||pj0.kind,step:pj0.result?.step,progress:pj0.result?.progress,id:pj0.id}:null;
-  LIVE.hJob=(hj.data||[])[0]||null;
-  LIVE.relNew=relNew.count||0;
+          :pj0?{what:KIND[pj0.kind]||pj0.kind,step:pj0.step,progress:pj0.progress,id:pj0.id}:null;
+  LIVE.hJob=(snap.hjobs||[])[0]||null;
+  LIVE.relNew=snap.n_rel15||0;
   LIVE.anyRun=!!(LIVE.gJob||LIVE.hJob||running.length||(LIVE.st?.queue||[]).length);
   if(LIVE.st?.today)$('#k1').textContent=fmt(LIVE.st.today.done);
-  if(img.count!=null)$('#k2').textContent=fmt(img.count);
-  if(rel.count!=null)$('#k3').textContent=fmt(rel.count);
-  if(ent.count!=null)$('#k4').textContent=fmt(ent.count);
+  if(snap.n_img!=null)$('#k2').textContent=fmt(snap.n_img);
+  if(snap.n_rel!=null)$('#k3').textContent=fmt(snap.n_rel);
+  if(snap.n_ent!=null)$('#k4').textContent=fmt(snap.n_ent);
   
   const recent=[...(LIVE.st?.recent||[])].sort((a,b)=>new Date(a.done_at||a.at)-new Date(b.done_at||b.at));
   const fresh=recent.filter(r=>!LIVE.seen.has(r.id));
@@ -488,7 +480,7 @@ $('#loginForm').onsubmit=async e=>{
 let tokens=RI(1800000,2400000);
 function log(sys,txt,o={}){
   const el=document.createElement('div');if(o.real)el.className='real';
-  el.innerHTML=`<time>${o.time||now()}</time><b>${esc(sys)}</b> ${esc(txt)}`;
+  el.innerHTML=`<time>${o.time||now()}</time>${o.real?'':'<i class="ex">예시</i>'}<b>${esc(sys)}</b> ${esc(txt)}`;
   const box=$('#log');box.prepend(el);
   while(box.children.length>16)box.lastChild.remove();
   
@@ -829,7 +821,7 @@ function renderBoard(){
     :net.ok===false?`<div class="banner warn">인터넷 확인(DNS)이 실패했습니다.</div>`:'';
   const workers=[...new Set(q.map(r=>r.worker))];
   $('#board').innerHTML=`
-  <div class="bhead"><b>서버 현황</b><span>AX SERVER · ${esc(real?LIVE.host||'':'DESKTOP-0DEGF36')}</span>
+  <div class="bhead"><b>서버 현황</b><span>AX SERVER</span>
     <span class="lv ${stale||!real?'stale':''}">● ${!real?'예시':stale?'연결 끊김':'실시간'} · ${dur(age)} 전 갱신</span>
     <span>마지막 재부팅 ${kst(d.boot_at)} · 켜진 지 ${since(d.boot_at)}</span><span class="more">↓ 스크롤해서 전체 보기</span></div>
   ${banner}
