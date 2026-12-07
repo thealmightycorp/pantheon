@@ -40,3 +40,15 @@
 @media (max-width:1100px){
   .pt-v2 > .pt-sidebar[data-more="1"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
 }
+/* 좁은 화면 칸 안 정돈 — 제목+단추 묶음은 단추 묶음을 다음 줄로 통째로, 거르기 줄은 칸 폭 안으로(넘쳐 잘리던 것),
+   옆으로 밀리는 탭 줄은 오른쪽 끝 흐림(메뉴 줄과 같은 표시) */
+@media (max-width:760px){
+  .pt-v2 .panel-head{flex-wrap:wrap;row-gap:8px}
+  .pt-v2 .panel-head > .pf-tools{flex:1 1 100%}
+  .pt-v2 .filter-rows{min-width:0;max-width:100%;flex:1 1 100%}
+  .pt-v2 .filter-rows .tabs{max-width:100%}
+}
+@media (max-width:1100px){
+  .pt-v2 .page .tabs[data-more="1"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+}
+@media (max-width:760px){ .pt-v2 .panel-head > .pf-tools{flex-wrap:nowrap;gap:6px;align-items:center} }

@@ -78,6 +78,16 @@ function keepActiveInView(bar) {
 }
 keepActiveInView(document.querySelector('.pt-v2 > .pt-sidebar'));
 
+// 화면 안 옆으로 밀리는 탭 줄(.tabs)도 오른쪽에 더 있으면 끝을 흐리게 — 화면이 바뀔 때마다 다시 본다
+const markScrollers = () => document.querySelectorAll('.pt-v2 .page .tabs').forEach(el => {
+  const upd = () => el.setAttribute('data-more', innerWidth <= 1100 && el.scrollLeft + el.clientWidth < el.scrollWidth - 2 ? '1' : '0');
+  if (!el.dataset.ptScroll) { el.dataset.ptScroll = '1'; el.addEventListener('scroll', upd, {passive: true}); }
+  upd();
+});
+let msT; const page = document.querySelector('.pt-v2 .page, .pt-v2 > main');
+if (page) new MutationObserver(() => { clearTimeout(msT); msT = setTimeout(markScrollers, 150); }).observe(page, {childList: true, subtree: true});
+addEventListener('resize', markScrollers); markScrollers();
+
 // 로그인돼 있으면 바로, 아니면 앱이 로그인할 때까지 기다린다(앱은 따로 만든 연결이라 2초마다 저장된 로그인을 다시 본다)
 (async function wait() {
   const { data } = await SB.auth.getSession();
