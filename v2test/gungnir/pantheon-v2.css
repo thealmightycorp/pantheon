@@ -24,3 +24,5 @@
   .pt-v2 > .sidebar .sidebar-bottom{display:flex!important;flex-direction:row;margin:0;padding:0}
   .pt-v2 .page{padding:18px 16px}
 }
+/* 킷 점검표: 버튼·메뉴 끝 ↗ 화살표 쓰지 않음 — 사이드바 바깥 링크 표시 숨김 */
+.pt-v2 .sidebar .nav-item > i[aria-hidden="true"],.pt-v2 .sidebar .pt-nav-item > i[aria-hidden="true"]{display:none}
