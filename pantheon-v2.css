@@ -58,3 +58,26 @@
   .pt-v2 [data-more="l"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px);mask-image:linear-gradient(to right,transparent,#000 40px)}
   .pt-v2 [data-more="lr"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
 }
+
+/* ═══ 12/07 화면 안 부품 — 킷 pt-btn·pt-chip·pt-card·pt-panel 값(앱 클래스 이름은 그대로, 앱 스크립트가 쓰는 이름이라) ═══ */
+.pt-v2 .button{border-radius:var(--radius-control);border-color:var(--control);font-weight:500}
+.pt-v2 .button:hover{background:var(--surface)}
+.pt-v2 .button.primary{background:var(--primary);border-color:transparent;color:var(--primary-ink)}
+.pt-v2 .button.primary:hover{background:var(--primary-hover)}
+.pt-v2 .button.danger{background:var(--negative);border-color:transparent;color:#fff}
+.pt-v2 .pill,.pt-v2 .tag,.pt-v2 .stage,.pt-v2 .due,.pt-v2 .entity-category,.pt-v2 .nav-count,.pt-v2 .alert-count{border-radius:999px}
+.pt-v2 .pill,.pt-v2 .tag{background:var(--pill-neutral-bg);color:var(--pill-neutral-ink);font-weight:500}
+.pt-v2 .pill.good{background:color-mix(in srgb,var(--pt-c) 32%,#fff);color:var(--text)}
+.pt-v2 .pill.warn,.pt-v2 .pill.wait{background:var(--warning-pale);color:var(--warning-ink)}
+.pt-v2 .pill.bad{background:var(--negative-pale);color:var(--negative-ink)}
+.pt-v2 .pill.faint{background:transparent;color:var(--muted);border:1px dashed var(--control)}
+.pt-v2 .panel{border-radius:var(--radius-card)}
+.pt-v2 .stat,.pt-v2 .ar-card,.pt-v2 .entity-card,.pt-v2 .icard,.pt-v2 .pcard,.pt-v2 .rl-card,.pt-v2 .ipc-card,.pt-v2 .cu-opt,.pt-v2 .muted-box,.pt-v2 .ai-box,.pt-v2 .notice{border-radius:var(--radius-row)}
+.pt-v2 .segment,.pt-v2 .ipc-seg{border-radius:var(--radius-control)}
+.pt-v2 input:not([type=checkbox]):not([type=radio]):not([type=color]),.pt-v2 select,.pt-v2 textarea{border-radius:10px}
+.pt-v2 .page-heading h1,.pt-v2 .page h1{font-weight:800}
+.pt-v2 h2,.pt-v2 h3{font-weight:800}
+.pt-v2 b,.pt-v2 strong,.pt-v2 th{font-weight:600}
+.pt-v2{font-weight:500}
+/* 본문 바탕엔 시스템 색 그대로 대신 옅은 색(킷: 시스템 색은 머리·켜진 표시·태그·대표 단추에만) */
+.pt-v2 > .pt-canvas{--accent-pale:color-mix(in srgb,var(--pt-c) 30%,#fff)}

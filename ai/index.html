@@ -7,7 +7,8 @@
 <link rel="icon" type="image/png" href="../brand/favicon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
-<link rel="stylesheet" href="../pantheon-tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../pantheon-kit/pantheon-tokens-v2.css">
 <!-- AI 구독·사용 현황 (2026-11-23 · 홍석진 대표님 지시 · 김현우) — 원본 pantheon/web/ai/index.html · 배포 thealmightycorp/pantheon ai/
      데이터: Supabase pt_ai_usage_run · pt_ai_usage_snapshot — 사무실 PC pantheon/server/ai_usage.py 가 1시간마다 관리 화면을 읽어 넣음 · 볼 수 있는 사람 pt_ai_usage_can()
      11-24 「힉스필드 API」 탭(#hf): 회사 MCP 힉스필드 생성 기록 pt_hf_gen · 한도 pt_hf_limit (sql/2026-11-24_hf_gen.sql) — 같은 열람 권한, 권한이 없으면 내 기록만 -->
@@ -28,11 +29,11 @@ a{color:var(--accent)}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .sum>div{background:var(--surface);border-radius:var(--radius-row);padding:12px 14px;min-width:0}
 .sum small{display:block;color:var(--muted);font-size:12px;font-weight:600}
-.sum b{display:block;font-size:22px;font-weight:700;line-height:1.25;margin-top:2px}
+.sum b{display:block;font-size:22px;font-weight:600;line-height:1.25;margin-top:2px}
 .sum b em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600;margin-left:3px}
 .sum span{display:block;font-size:12px;color:var(--muted)}
 .panel{background:var(--surface);border-radius:var(--radius-card);padding:var(--pad);display:grid;gap:12px;min-width:0;align-content:start}
-.panel h2{margin:0;font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.panel h2{margin:0;font-size:var(--fs-section);font-weight:600;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .panel h2 small{font-weight:500;color:var(--muted);font-size:12px}
 .panel p.note{margin:0;color:var(--muted);font-size:12px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
@@ -74,6 +75,14 @@ footer{color:var(--faint);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 16p
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 @media (max-width:1000px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){th,td{padding:8px 8px}.hide-sm{display:none}.sum b{font-size:19px}}
+
+/* ═══ 판테온 킷 v2.1 — 글꼴·색만(윗줄 없음) ═══ */
+body{font-family:var(--font);font-weight:500;word-break:keep-all;overflow-wrap:break-word}
+h1,h2{font-family:var(--font);font-weight:800}
+b,strong,th{font-weight:600}
+/* 좁은 화면 위 막대에서 「이그드라실」이 한 글자씩 세로로 꺾이던 것 */
+.pt-brand{flex:none}.pt-brand b{white-space:nowrap}
+@media(max-width:1100px){.pt-sidebar[data-more="r"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}.pt-sidebar[data-more="l"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px);mask-image:linear-gradient(to right,transparent,#000 40px)}.pt-sidebar[data-more="lr"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)}}
 </style>
 </head>
 <body>
@@ -514,5 +523,6 @@ window.addEventListener('hashchange', () => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !hfEdit) loadCur(); });
 })();
 </script>
+<script>(()=>{const b=document.querySelector('.pt-sidebar');if(!b)return;const f=()=>{const l=b.scrollLeft>2,r=b.scrollLeft+b.clientWidth<b.scrollWidth-2;b.dataset.more=l&&r?'lr':l?'l':r?'r':'0'};b.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);new MutationObserver(f).observe(b,{childList:true,subtree:true});f()})()</script>
 </body>
 </html>

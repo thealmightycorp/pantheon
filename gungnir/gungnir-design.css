@@ -39,7 +39,7 @@ html[data-app="gungnir"] .sidebar .searchbox kbd { display: inline; flex: none; 
 
 /* 메뉴 */
 html[data-app="gungnir"] .sidebar nav { display: grid; gap: 2px; margin: 0; width: auto; flex-direction: column; }
-html[data-app="gungnir"] .nav-item { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 32px; padding: 0 10px; border-radius: var(--radius-nav); color: var(--muted); font-size: var(--fs-body); font-weight: 400; transition: background-color var(--t-hover) ease, color var(--t-hover) ease; }
+html[data-app="gungnir"] .nav-item { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 32px; padding: 0 10px; border-radius: var(--radius-nav); color: var(--muted); font-size: var(--fs-body); font-weight:500; transition: background-color var(--t-hover) ease, color var(--t-hover) ease; }
 html[data-app="gungnir"] .nav-item > span { display: inline; font-size: inherit; }
 html[data-app="gungnir"] .nav-item svg { width: 16px; height: 16px; stroke-width: 1.5; }
 html[data-app="gungnir"] .nav-item:hover { background: var(--surface); color: var(--text); }
@@ -56,7 +56,7 @@ html[data-app="gungnir"] .pt-pantheon { color: var(--muted); }
 html[data-app="gungnir"] .profile { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: var(--radius-nav); background: transparent; text-align: left; font-size: var(--fs-body); font-weight: 500; color: var(--text); }
 html[data-app="gungnir"] .profile:hover { background: var(--surface); }
 html[data-app="gungnir"] .profile > span:not(.avatar):not(.admin) { display: block; min-width: 0; }
-html[data-app="gungnir"] .profile small { display: block; margin-top: 0; font-size: var(--fs-small); line-height: 16px; font-weight: 400; color: var(--muted); }
+html[data-app="gungnir"] .profile small { display: block; margin-top: 0; font-size: var(--fs-small); line-height: 16px; font-weight:500; color: var(--muted); }
 html[data-app="gungnir"] .avatar, html[data-app="gungnir"] .top-avatar { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; font-family: inherit; font-size: 12px; font-weight: 600; background: var(--accent-pale); color: var(--accent-ink); }
 html[data-app="gungnir"] .admin { margin-left: auto; padding: 0 7px; border: 0; border-radius: 999px; background: var(--pill-neutral-bg); color: var(--pill-neutral-ink); font-size: 11px; line-height: 20px; font-weight: 500; }
 
@@ -84,7 +84,7 @@ html[data-app="gungnir"] .text-btn { color: var(--accent); }
 html[data-app="gungnir"] .panel { background: var(--surface); border: 0; border-radius: var(--radius-card); }
 html[data-app="gungnir"] .panel-head { padding: 20px 20px 14px; }
 html[data-app="gungnir"] .panel-title { font-size: var(--fs-section); font-weight: 600; color: var(--text); }
-html[data-app="gungnir"] .panel-title small { color: var(--muted); font-weight: 400; }
+html[data-app="gungnir"] .panel-title small { color: var(--muted); font-weight:500; }
 html[data-app="gungnir"] .panel-caption { color: var(--muted); }
 html[data-app="gungnir"] .panel .table-wrap { margin: 0 20px 20px; background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius-row); }
 html[data-app="gungnir"] .panel .table-wrap table { margin-bottom: 0; }

@@ -53,3 +53,8 @@ body{background:var(--ground);color:var(--text);color-scheme:light}
   .pt-v2 [data-more="l"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px);mask-image:linear-gradient(to right,transparent,#000 40px)}
   .pt-v2 [data-more="lr"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
 }
+
+/* ═══ 12/07 화면 안 — 글꼴 굵기(제목 800~900·본문 500~600) ═══ */
+.pt-v2{font-weight:500}
+.pt-v2 b,.pt-v2 strong,.pt-v2 th{font-weight:600}
+.pt-v2 h2,.pt-v2 h3{font-weight:800}

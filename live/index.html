@@ -10,6 +10,7 @@
 <link rel="icon" href="logos/pantheon.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap">
 <style>
 :root{
   --bg:#0f0f0f; --panel:#141414; --line:#3a3a3a; --line2:#262626;
@@ -24,9 +25,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:12
 
 /* 머리 */
 header{border:1px solid var(--acc);border-radius:6px;padding:7px 12px;display:flex;align-items:center;gap:18px;white-space:nowrap}
-header .t{font-weight:700}
+header .t{font-weight:600}
 header .t .s{color:var(--acc)}
-header .t em{font-style:normal;color:var(--dim);font-weight:400;margin-left:8px}
+header .t em{font-style:normal;color:var(--dim);font-weight:500;margin-left:8px}
 .kpis{display:flex;gap:18px;margin-left:auto;color:var(--dim)}
 .kpis b{color:var(--text);font-weight:600;margin-left:6px}
 .clock{color:var(--dim);min-width:70px;text-align:right}
@@ -37,7 +38,7 @@ main{display:grid;grid-template-columns:1.3fr 1.3fr 1fr .9fr;gap:8px;min-height:
 .box{border:1px solid var(--line);border-radius:6px;padding:8px 10px 9px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden;background:var(--panel)}
 .box>.hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;white-space:nowrap}
 .box>.hd img{width:15px;height:15px;filter:grayscale(1) brightness(1.4);opacity:.85}
-.box>.hd b{font-weight:700}
+.box>.hd b{font-weight:600}
 .box>.hd small{color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .tag{margin-left:auto;font-size:10.5px;color:var(--faint);flex:none}
 .tag.live{color:var(--ok)}
@@ -144,8 +145,8 @@ canvas{display:block;width:100%;min-height:0}
 .sum span{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sum .bad{border-color:var(--acc)}.sum .bad b{color:var(--acc)}.sum .warn{border-color:var(--warn)}
 .bp{border:1px solid var(--line);border-radius:6px;padding:9px 11px;background:var(--panel);min-width:0}
-.bp h3{font-size:12px;font-weight:700;margin-bottom:7px;display:flex;gap:8px;align-items:baseline}
-.bp h3 small{color:var(--dim);font-weight:400}
+.bp h3{font-size:12px;font-weight:600;margin-bottom:7px;display:flex;gap:8px;align-items:baseline}
+.bp h3 small{color:var(--dim);font-weight:500}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .gauge .top{display:flex;justify-content:space-between;align-items:baseline}
@@ -159,7 +160,7 @@ canvas{display:block;width:100%;min-height:0}
 .dbar{height:7px;background:#1f1f1f;border-radius:2px;overflow:hidden}.dbar i{display:block;height:100%;background:#777}
 .dbar.hi i{background:var(--warn)}.dbar.crit i{background:var(--acc)}
 .bt{width:100%;border-collapse:collapse}
-.bt th{color:var(--faint);font-weight:400;text-align:left;padding:3px 6px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.bt th{color:var(--faint);font-weight:500;text-align:left;padding:3px 6px;border-bottom:1px solid var(--line2);white-space:nowrap}
 .bt td{padding:4px 6px;border-bottom:1px solid #1c1c1c;vertical-align:top}
 .bt .r{text-align:right;white-space:nowrap}
 .bt .sm{display:block;color:var(--faint);font-size:10.5px}
@@ -235,6 +236,12 @@ canvas{display:block;width:100%;min-height:0}
   .found{max-width:100%;left:10px;bottom:22px;text-align:left}
 }
 @media (prefers-reduced-motion:reduce){.caret{animation:none}}
+
+/* ═══ 판테온 킷 v2.1 — 글꼴·색만(윗줄 없음) ═══ */
+:root{--bg:#E9E7E1;--panel:#FBFAF7;--line:#D6D2C9;--line2:#E6E3DC;--text:#151513;--dim:#5D5B55;--faint:#66635C;
+  --acc:#151513;--ok:#1b6e66;--warn:#b07a2c;--mono:"Gothic A1","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:light}
+body{font-weight:500;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+b,strong{font-weight:600}
 </style>
 </head>
 <body>
@@ -647,7 +654,7 @@ function drawGraph(t){
   for(const e of edges){const a=P.get(e.a),b=P.get(e.b),age=Math.max(0,Math.min((t-e.born)/1600,1)),hot=pathHL.includes(e);
     const depth=Math.max(.15,Math.min(1,(a.s+b.s)/2/sMax));
     const named=e.a.label&&e.b.label;
-    gx.strokeStyle=hot?'#d77757':`rgba(200,200,200,${(named?.28:.12)*depth+.25*(1-age)})`;gx.lineWidth=hot?1.8:named?1:.6;
+    gx.strokeStyle=hot?'#d77757':`rgba(60,60,55,${(named?.28:.12)*depth+.25*(1-age)})`;gx.lineWidth=hot?1.8:named?1:.6;
     gx.beginPath();gx.moveTo(a.x,a.y);gx.lineTo(a.x+(b.x-a.x)*age,a.y+(b.y-a.y)*age);gx.stroke();
     if(hot){const q=(t/2200)%1;gx.fillStyle='#f0c2b0';gx.beginPath();gx.arc(a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q,2.4,0,7);gx.fill()}}
   const sorted=[...nodes].sort((a,b)=>P.get(a).z-P.get(b).z);
@@ -658,7 +665,7 @@ function drawGraph(t){
     gx.fillStyle=col;gx.strokeStyle=col;
     const r=(n.label?(n.type==='co'?7:5.5):2.2)*k*1.15*(.5+.5*age);
     shape(n.type,p.x,p.y,Math.max(.8,r),n.type==='pe'&&!!n.label);
-    if(n.label&&(k>.6||hl)){gx.fillStyle=hl?'#e4e4e4':`rgba(220,220,220,${Math.min(1,(k-.5)*2.2)})`;
+    if(n.label&&(k>.6||hl)){gx.fillStyle=hl?'#151513':`rgba(40,40,36,${Math.min(1,(k-.5)*2.2)})`;
       gx.font=`${n.type==='co'?600:400} ${Math.round(9+3*k)}px JetBrains Mono, Nanum Gothic Coding, monospace`;gx.textAlign='center';gx.fillText(n.label,p.x,p.y+r+11)}
   }
 }
@@ -691,15 +698,15 @@ let shift=0;
 function drawChart(){
   cx.clearRect(0,0,CW,CH);if(CW<10)return;
   const n=series.reach.length,pw=CW/(n-2),max=Math.max(...series.reach)*1.15,maxS=Math.max(...series.save)*1.3,top=8,bot=CH-16;
-  cx.strokeStyle='#262626';cx.setLineDash([2,3]);cx.lineWidth=1;
+  cx.strokeStyle='#E6E3DC';cx.setLineDash([2,3]);cx.lineWidth=1;
   for(let i=0;i<4;i++){const y=top+(bot-top)*i/3;cx.beginPath();cx.moveTo(0,y);cx.lineTo(CW,y);cx.stroke()}
   cx.setLineDash([]);
-  for(let i=0;i<n;i++){const x=i*pw-shift*pw,h=(series.save[i]/maxS)*(bot-top)*.5;cx.fillStyle='#3a3a3a';cx.fillRect(x-pw*.25,bot-h,pw*.5,h)}
+  for(let i=0;i<n;i++){const x=i*pw-shift*pw,h=(series.save[i]/maxS)*(bot-top)*.5;cx.fillStyle='#D6D2C9';cx.fillRect(x-pw*.25,bot-h,pw*.5,h)}
   const pts=series.reach.map((v,i)=>[i*pw-shift*pw,bot-(v/max)*(bot-top)]);
   cx.beginPath();pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.strokeStyle='#d77757';cx.lineWidth=1.6;cx.stroke();
   const [lx,ly]=pts[n-2];cx.fillStyle='#d77757';cx.beginPath();cx.arc(lx,ly,2.8,0,7);cx.fill();
-  cx.font='10px JetBrains Mono, monospace';cx.textAlign='left';cx.fillStyle='#8c8c8c';cx.fillText('— 도달  ▮ 저장',2,CH-3);
-  cx.textAlign='right';cx.fillStyle='#e4e4e4';cx.fillText(fmt(Math.round(series.reach[n-2]))+'명',CW-2,Math.max(ly-6,10));
+  cx.font='10px JetBrains Mono, monospace';cx.textAlign='left';cx.fillStyle='#5D5B55';cx.fillText('— 도달  ▮ 저장',2,CH-3);
+  cx.textAlign='right';cx.fillStyle='#151513';cx.fillText(fmt(Math.round(series.reach[n-2]))+'명',CW-2,Math.max(ly-6,10));
 }
 function kvasirTick(){shift+=0.004;if(shift>=1){shift=0;series.reach.shift();series.save.shift();const last=series.reach[series.reach.length-1];series.reach.push(Math.max(200,last+R(-50,90)));series.save.push(R(2,18))}}
 const INSIGHTS=[["저장 3.1배","질문형 표지가 단정형보다 저장이 많아요"],["다음 편성 반영","15시 게시가 9시보다 도달 2.1배"],["규칙 v11","본문은 해요체로 · 상위 24편 비교"],["바이럴 감지","좋아요 1.4만 피드 → 2탄 편성"],["낮게 보기","회사 실적 소식은 반응이 거의 없어요"],["공유 상승","인터뷰 인용 카드가 공유 1위"],["시간 시험","7시 게시 1주 시험 · 9시와 비교"]];
@@ -760,7 +767,7 @@ const wc=$('#wave'),wx=wc.getContext('2d');let WW=0,WH=0,wph=0;
 function drawWave(){
   wx.clearRect(0,0,WW,WH);const n=60,bw=WW/n;wph+=.012;
   for(let i=0;i<n;i++){const a=(Math.sin(i*.3+wph*2)*.5+.5)*(Math.sin(i*.09-wph)*.5+.5)*.9+.06;
-    const h=Math.max(2,a*WH);wx.fillStyle=i/n<(wph%4)/4?'#d77757':'#3a3a3a';wx.fillRect(i*bw+1,(WH-h)/2,Math.max(1,bw-2),h)}
+    const h=Math.max(2,a*WH);wx.fillStyle=i/n<(wph%4)/4?'#d77757':'#D6D2C9';wx.fillRect(i*bw+1,(WH-h)/2,Math.max(1,bw-2),h)}
 }
 const LINES=["[화자 1] 그럼 팝업은 4월 둘째 주로 가는 걸로 하죠","[화자 2] 굿즈 수량은 1차 3천 개로 시작할게요","[화자 1] 계약서 초안은 금요일까지 공유 부탁드려요","[화자 3] 촬영 장소는 성수 쪽 두 곳 후보가 있어요"];
 async function heimLoop(){let i=0;const el=$('#trans');
