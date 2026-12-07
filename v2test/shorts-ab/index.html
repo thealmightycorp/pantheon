@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숏폼 A·B 시연</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* 2026-11-11 다시 그림 — 「뭐가 보이지도 않고 직관적이지도 않다」(김현우)
+   ① 결론부터(어느 쪽이 빠르고 싼지, 차이가 어디서 나는지) ② 숫자는 표 대신 A·B 막대에 값을 바로 적음
+   ③ 프롬프트는 핵심 차이 세 줄, 원문은 접어 둠 ④ 결과는 「장면」 단위로 A·B 영상을 크게 나란히
+   ⑤ 본문 16px · 대비 4.5:1 이상 · A=파랑 / B=주황 + 글자 표시(색만으로 구분하지 않음) */
+:root{
+  --bg:#F3F5F8;--surface:#FFFFFF;--sunken:#EBEFF4;--line:#D9DFE7;--line-soft:#E9EDF2;
+  --ink:#0B1220;--ink-2:#253044;--ink-3:#4A5568;--ink-4:#6B7686;
+  --a:#1D4ED8;--a-soft:#E6EDFD;--a-line:#B7C9F7;
+  --b:#C2410C;--b-soft:#FDEEE5;--b-line:#F6C6A8;
+  --win:#047857;--win-soft:#E3F6EE;
+  --r:14px;--r-sm:10px;
+  --shadow:0 1px 2px rgba(11,18,32,.05),0 1px 1px rgba(11,18,32,.03);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0A0F18;--surface:#121A27;--sunken:#0E1520;--line:#263247;--line-soft:#1B2536;
+  --ink:#F1F4F9;--ink-2:#D3DAE5;--ink-3:#A6B1C2;--ink-4:#8592A6;
+  --a:#7FA6FF;--a-soft:#16264A;--a-line:#2D4580;--b:#FF9A62;--b-soft:#33200F;--b-line:#5C3A1A;--win:#5DD3A6;--win-soft:#0F2E24;
+  --shadow:none;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.6;word-break:keep-all;font-variant-numeric:tabular-nums}
+a{color:inherit}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px;border-radius:6px}
+
+/* 윗줄 */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1160px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:24px}
+.top b{font-size:16px;white-space:nowrap}
+.top nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.top nav a{text-decoration:none;color:var(--ink-3);font-size:15px;font-weight:600;padding:8px 12px;border-radius:8px;white-space:nowrap;min-height:40px;display:flex;align-items:center}
+.top nav a:hover{background:var(--sunken);color:var(--ink)}
+
+.wrap{max-width:1160px;margin:0 auto;padding:40px 24px 80px}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--ink-3);font-weight:600}
+h1{font-size:36px;line-height:1.25;margin:8px 0 12px;letter-spacing:-.025em}
+h2{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:-.02em}
+h3{font-size:18px;margin:0}
+.sub{color:var(--ink-3);margin:0 0 20px;font-size:16px}
+section{margin-top:64px}
+.meta{color:var(--ink-4);font-size:14px}
+
+/* A·B 표시 */
+.ab{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;font-weight:800;font-size:14px;color:#fff;flex-shrink:0}
+.ab.a{background:var(--a)} .ab.b{background:var(--b)}
+@media (prefers-color-scheme:dark){.ab{color:#0A0F18}}
+
+/* 결론 */
+.verdict{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:28px;margin-top:28px}
+.verdict-lead{margin:0 0 10px;font-size:16px;color:var(--ink-2)}
+.verdict-more{margin:12px 0 0;font-size:16px;color:var(--ink-2)}
+.verdict-h{font-size:22px;font-weight:800;line-height:1.45;letter-spacing:-.015em;margin:0}
+.verdict-h em{font-style:normal;color:var(--win)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.fact{border:1px solid var(--line-soft);background:var(--bg);border-radius:var(--r-sm);padding:18px}
+.fact .k{font-size:14px;color:var(--ink-3);font-weight:600}
+.fact .v{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:4px;line-height:1.2}
+.fact .d{font-size:14px;color:var(--ink-2);margin-top:6px}
+.win{display:inline-block;font-size:13px;font-weight:600;color:var(--win);background:var(--win-soft);padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.judge{margin:16px 0 0;padding:14px 16px;background:var(--bg);border-left:4px solid var(--ink-3);border-radius:6px;font-size:16px;color:var(--ink-2)}
+.judge b{display:block;font-size:13px;color:var(--ink-3);margin-bottom:2px}
+.scope{margin-top:20px;font-size:14px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px 18px}
+.scope b{color:var(--ink)}
+
+/* 막대 비교 */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.metric h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.metric h3 small{font-size:13px;color:var(--ink-4);font-weight:500}
+.src-bars{margin-top:18px;display:grid;gap:18px}
+.src-name{font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.bar{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;margin-top:6px}
+.track{height:14px;background:var(--sunken);border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px}
+.fill.a{background:var(--a)} .fill.b{background:var(--b)}
+.bar .val{font-size:15px;font-weight:600;min-width:76px;text-align:right}
+.metric .total{margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft);font-size:14px;color:var(--ink-3)}
+.metric .total b{color:var(--ink)}
+
+/* 프롬프트 */
+.prompts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.prompt{background:var(--surface);border:1px solid var(--line);border-top:4px solid;border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.prompt.a{border-top-color:var(--a)} .prompt.b{border-top-color:var(--b)}
+.prompt h3{display:flex;align-items:center;gap:10px;font-size:20px}
+.prompt .one{font-size:17px;font-weight:600;margin:14px 0 10px;color:var(--ink)}
+.prompt ul{margin:0;padding-left:20px;color:var(--ink-2)}
+.prompt li{margin:6px 0}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:600;color:var(--ink-3);font-size:15px;min-height:40px;display:flex;align-items:center;gap:6px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+pre{white-space:pre-wrap;word-break:keep-all;font-family:inherit;font-size:15px;line-height:1.65;color:var(--ink-2);background:var(--bg);border:1px solid var(--line-soft);border-radius:var(--r-sm);padding:16px;margin:8px 0 0}
+.common{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 24px 20px}
+
+/* 결과 */
+.seg{display:inline-flex;gap:4px;background:var(--sunken);padding:4px;border-radius:999px;margin:4px 0 12px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--ink-2);font-weight:600;font-size:15px;padding:8px 18px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.sum{width:100%;border-collapse:collapse;font-size:15px;margin-top:20px}
+.sum th,.sum td{padding:10px 8px;border-bottom:1px solid var(--line-soft);text-align:right;white-space:nowrap}
+.sum th:first-child,.sum td:first-child{text-align:left}
+.sum thead th{font-size:13px;color:var(--ink-3);font-weight:600}
+.sum .sub{display:block;font-size:13px;color:var(--ink-4)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.note-panel{margin-top:16px}
+.note-panel h3{margin-bottom:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 24px}
+.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-weight:600;font-size:15px;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.tabs button small{font-weight:500;opacity:.75;margin-left:6px}
+.scene{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:20px;overflow:hidden}
+.scene-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:16px 24px;border-bottom:1px solid var(--line-soft);background:var(--bg)}
+.scene-h h3{font-size:18px}
+.scene-h .tag{font-size:14px;color:var(--ink-3)}
+.scene-h .same{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--win-soft);color:var(--win)}
+.scene-h .diff{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--sunken);color:var(--ink-3)}
+.scene-b{display:grid;grid-template-columns:1fr 1fr}
+.side{padding:24px;display:grid;grid-template-columns:200px 1fr;gap:20px;align-content:start}
+.side + .side{border-left:1px solid var(--line-soft)}
+.side.empty{display:flex;align-items:center;justify-content:center;color:var(--ink-4);font-size:15px;min-height:200px}
+video{width:200px;aspect-ratio:9/16;border-radius:var(--r-sm);background:#000;object-fit:cover;display:block}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink-3)}
+.title{font-size:20px;font-weight:800;line-height:1.35;margin:10px 0 6px;letter-spacing:-.01em}
+.when{font-size:14px;color:var(--ink-3)}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--a-soft);color:var(--a);margin-left:6px}
+.lbl{font-size:13px;font-weight:600;color:var(--ink-4);margin-top:14px}
+.txt{font-size:15px;color:var(--ink-2);margin-top:2px}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.nums span{font-size:14px;background:var(--bg);border:1px solid var(--line-soft);border-radius:8px;padding:4px 10px;color:var(--ink-3)}
+.nums b{color:var(--ink)}
+
+/* 방법·한계 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.panel ul{margin:10px 0 0;padding-left:20px;color:var(--ink-2)}
+.panel li{margin:8px 0}
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink-4);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--ink-3)}
+
+/* 로그인 */
+.login{max-width:460px;margin:14vh auto 0;text-align:center;padding:0 24px}
+.login .sub{margin:12px auto 28px}
+.slack{font-weight:600;font-size:16px;color:#fff;background:#4A154B;border:0;border-radius:10px;padding:14px 28px;cursor:pointer;min-height:48px}
+.slack:disabled{opacity:.6;cursor:default}
+.err{color:#B42318;font-size:15px;margin-top:14px}
+.loading{padding:30vh 0;text-align:center;color:var(--ink-3)}
+
+@media (max-width:980px){
+  .metrics,.facts{grid-template-columns:1fr}
+  .prompts,.two{grid-template-columns:1fr}
+  .scene-b{grid-template-columns:1fr}
+  .side + .side{border-left:0;border-top:1px solid var(--line-soft)}
+}
+@media (max-width:560px){
+  .wrap{padding:24px 16px 64px}
+  .top-in{padding:0 16px;gap:12px}
+  .top nav a{padding:8px}
+  h1{font-size:28px}
+  .verdict{padding:20px}
+  .verdict-h{font-size:17px;font-weight:600;line-height:1.6}
+  .fact .v{font-size:23px}
+  .top b{display:none}
+  .side{grid-template-columns:1fr;padding:18px;gap:14px}
+  video{width:min(240px,70%);margin:0 auto}
+  .verdict-lead{font-size:15px}
+  .judge{font-size:15px}
+  .title{font-size:17px}
+}
+
+/* ═══ 판테온 킷 v2.1 — 글꼴·색만(윗줄 없음) ═══ */
+:root{--bg:#E9E7E1;--surface:#FFFFFF;--sunken:#FBFAF7;--line:#D6D2C9;--line-soft:#E6E3DC;
+  --ink:#151513;--ink-2:#3d3d3a;--ink-3:#5D5B55;--ink-4:#66635C;--r:12px;--r-sm:10px;color-scheme:light;
+  --a:#1D4ED8;--a-soft:#E6EDFD;--a-line:#B7C9F7;--b:#C2410C;--b-soft:#FDEEE5;--b-line:#F6C6A8;--win:#047857;--win-soft:#E3F6EE;--shadow:none}
+body{font-family:"Gothic A1","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:500}
+h1,h2{font-weight:800}
+b,strong{font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+// 🔴 2026-11-11 김현우 「비공개로, 슬랙 로그인 붙여서 우리 회사 사람만」 — 판테온과 같은 헤임달 계정(슬랙 OIDC)으로 로그인하고,
+//    헤임달 승인 구성원(pt_can_use)만 비공개 보관함 shorts-ab 의 기록(data.json)·영상을 읽습니다. 이 페이지 파일에는 자료가 없습니다.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+const SB = createClient("https://dwoiobqucmikbtikfjwk.supabase.co", "sb_publishable_K6BW26u2jRkTBDwuMqaaFA_3HkfnOc9");
+const 함 = "shorts-ab";
+const 로컬 = ["localhost", "127.0.0.1"].includes(location.hostname);   // 작업자 PC 미리보기 — out/ 폴더를 그대로 읽음
+let D = null, 주소 = {};
+const 앱 = () => document.getElementById("app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const 분초 = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const 걸림 = (s) => s >= 60 ? `${Math.floor(s / 60)}분 ${Math.round(s % 60)}초` : `${Math.round(s)}초`;
+const 수 = (n) => Number(n).toLocaleString("ko-KR");
+const 퍼센트 = (작은, 큰) => Math.round((1 - 작은 / 큰) * 100);
+const 채널 = { youtube: "유튜브 쇼츠", instagram: "인스타 릴스", tiktok: "틱톡" };
+
+const 슬랙로그인 = () => SB.auth.signInWithOAuth({ provider: "slack_oidc", options: { redirectTo: location.origin + location.pathname } });
+function 로그인화면(말) {
+  앱().innerHTML = `<div class="login"><div class="eyebrow">THE ALMIGHTY · AX팀</div><h1>숏폼 A·B 시연</h1>
+    <p class="sub">더올마이티 임직원 전용 내부 보고 자료입니다.<br>회사 슬랙 계정으로 로그인해 주세요. 헤임달에서 승인된 계정만 열람할 수 있습니다.</p>
+    <button class="slack" id="slack">슬랙으로 로그인</button>${말 ? `<p class="err" role="alert">${esc(말)}</p>` : ""}</div>`;
+  document.getElementById("slack").onclick = async (e) => {
+    e.target.disabled = true; e.target.textContent = "슬랙으로 이동하는 중…";
+    sessionStorage.setItem("ab_slack", "1");
+    const { error } = await 슬랙로그인();
+    if (error) { sessionStorage.removeItem("ab_slack"); 로그인화면("슬랙으로 로그인하지 못했습니다. 잠시 후 다시 시도해 주세요."); }
+  };
+}
+async function 시작() {
+  if (로컬) { D = await (await fetch("data-v5.json")).json(); 그리기(); return; }
+  const 오류 = new URLSearchParams(location.hash.slice(1)).get("error_description") || new URLSearchParams(location.search).get("error_description");
+  const { data: { session } } = await SB.auth.getSession();
+  if (!session) return 로그인화면(오류 ? "슬랙 로그인이 취소되었거나 실패했습니다." : "");
+  const 단계 = sessionStorage.getItem("ab_slack");
+  if (단계) {   // 슬랙 이메일이 헤임달 로그인 이메일과 다른 직원 — 판테온과 같은 연결 절차
+    sessionStorage.removeItem("ab_slack");
+    const { data: r } = await SB.rpc("hd_slack_link");
+    if (r === "linked" && 단계 === "1") { await SB.auth.signOut({ scope: "local" }); sessionStorage.setItem("ab_slack", "2"); return 슬랙로그인(); }
+    const 실패 = { linked: "슬랙 계정을 연결하지 못했습니다. 관리자에게 문의해 주세요.", other_team: "더올마이티 슬랙 계정으로만 로그인할 수 있습니다.", ambiguous: "이 슬랙 이메일과 연결된 헤임달 계정이 두 개 이상입니다. 관리자에게 문의해 주세요.", new: "헤임달에 가입되지 않은 계정입니다. 헤임달 가입·승인 후 다시 로그인해 주세요." }[r];
+    if (실패) { await SB.auth.signOut({ scope: "local" }); return 로그인화면(실패); }
+  }
+  const { data: 됨 } = await SB.rpc("pt_can_use");
+  if (!됨) { await SB.auth.signOut({ scope: "local" }); return 로그인화면("헤임달에서 아직 승인되지 않은 계정입니다. 승인 후 다시 로그인해 주세요."); }
+  if (location.hash.includes("access_token")) try { history.replaceState(null, "", location.pathname); } catch {}
+  앱().innerHTML = `<p class="loading">기록을 불러오는 중…</p>`;
+  const { data: 파일, error } = await SB.storage.from(함).download("data-v5.json");
+  if (error) { 앱().innerHTML = `<p class="loading err">기록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>`; return; }
+  D = JSON.parse(await 파일.text());
+  const 경로들 = D.원본.flatMap((x) => [...x.A.편, ...x.B.편]).flatMap((c) => [c.영상, c.표지]);
+  const { data: 서명 } = await SB.storage.from(함).createSignedUrls(경로들, 6 * 3600);
+  for (const s of 서명 ?? []) if (s.signedUrl) 주소[s.path] = s.signedUrl;
+  그리기();
+}
+const 경로 = (p) => 로컬 ? p : (주소[p] ?? "");
+
+/** A 편마다 겹치는 구간이 가장 긴 B 편을 짝으로(겹친 비율도) */
+function 짝짓기(A, B) {
+  const 남은 = [...B], 줄 = [];
+  for (const a of A) {
+    let 고른 = -1, 최대 = 0;
+    남은.forEach((b, i) => { const 겹 = Math.min(a.끝, b.끝) - Math.max(a.시작, b.시작); if (겹 > 최대) { 최대 = 겹; 고른 = i; } });
+    const b = 고른 >= 0 ? 남은.splice(고른, 1)[0] : null;
+    줄.push([a, b, b ? 최대 / Math.max(a.끝 - a.시작, b.끝 - b.시작) : 0]);
+  }
+  for (const b of 남은) 줄.push([null, b, 0]);
+  return 줄.sort((x, y) => (x[0] ?? x[1]).시작 - (y[0] ?? y[1]).시작);
+}
+
+let 고른팀 = null, 고른원본 = 0;
+const 팀순서 = ["사운드스루", "맛출장", "골포스트"];
+const 짧은이름 = (x) => x.제목.replace(/^사운드스루 인터뷰 /, "").replace(/^\[맛출장\]/, "").replace(/_720$/, "").replace(/^골포스트 인터뷰 /, "").replace(/_raw$/, "");
+const 실제길이 = (c) => c.길이초 ?? (c.끝 - c.시작);
+function 쪽(c, k) {
+  if (!c) return `<div class="side empty">프롬프트 ${k}에는 이 구간을 사용한 숏폼이 없습니다</div>`;
+  return `<div class="side">
+    <video src="${esc(경로(c.영상))}" poster="${esc(경로(c.표지))}" controls preload="none" playsinline controlslist="nodownload" aria-label="프롬프트 ${k} 결과 영상"></video>
+    <div>
+      <div class="who"><span class="ab ${k.toLowerCase()}">${k}</span>프롬프트 ${k}${c.채널 ? `<span class="chip">${esc(채널[c.채널] ?? c.채널)}용</span>` : ""}</div>
+      <div class="title">${c.제목.map(esc).join("<br>")}</div>
+      <div class="when">${c.이어붙임 ? `원본 ${분초(c.시작)}~${분초(c.끝)} 사이의 여러 구간을 이어 붙임` : `원본 ${분초(c.시작)}~${분초(c.끝)} 구간`} · 숏폼 길이 약 ${Math.round(실제길이(c))}초</div>
+      <div class="lbl">선정 사유</div><div class="txt">${esc(c.이유)}</div>
+      ${c.채널규칙 ? `<div class="lbl">적용한 채널 규칙</div><div class="txt">${esc(c.채널규칙)}</div>` : ""}
+      ${c.참여 ? `<div class="lbl">반응 유도 요소</div><div class="txt">${esc(c.참여)}</div>` : ""}
+      <details><summary>캡션 보기</summary><div class="txt">${esc(c.캡션)}</div></details>
+      <div class="nums"><span>편집 소요 <b>${걸림(c.걸린초)}</b></span><span>토큰 <b>${수(c.토큰.입력 + c.토큰.출력)}</b></span><span>API <b>${수(c.원)}원</b></span></div>
+    </div></div>`;
+}
+
+function 그리기() {
+  const 원본 = D.원본;
+  const 팀들 = 팀순서.filter((t) => 원본.some((x) => x.팀 === t));
+  if (!고른팀) 고른팀 = 팀들[0];
+  const 합 = (목록, k) => 목록.reduce((t, x) => ({ 초: t.초 + x[k].합.초, 토큰: t.토큰 + x[k].합.입력 + x[k].합.출력, 원: t.원 + x[k].합.원, 편: t.편 + x[k].합.편수 }), { 초: 0, 토큰: 0, 원: 0, 편: 0 });
+  const 일치 = (목록) => { const 쌍 = 목록.flatMap((x) => 짝짓기(x.A.편, x.B.편)).filter(([a, b]) => a && b); return { 같은: 쌍.filter(([, , r]) => r >= 0.6).length, 쌍: 쌍.length }; };
+  const A = 합(원본, "A"), B = 합(원본, "B"), 전체일치 = 일치(원본);
+  const 일치쌍 = 원본.flatMap((x) => 짝짓기(x.A.편, x.B.편)).filter(([a, b, r]) => a && b && r >= 0.6);
+  const 제목다름 = 일치쌍.filter(([a, b]) => a.제목.join() !== b.제목.join()).length;
+  const 평균길이 = (k) => { const 목 = 원본.flatMap((x) => x[k].편); return 목.length ? Math.round(목.reduce((t, c) => t + 실제길이(c), 0) / 목.length) : 0; };
+  const 영상분 = Math.round(원본.reduce((t, x) => t + x.길이, 0) / 60);
+  const 빠른 = B.초 <= A.초 ? "B" : "A", 싼 = B.원 <= A.원 ? "B" : "A";
+  const 시간차 = 퍼센트(Math.min(A.초, B.초), Math.max(A.초, B.초)), 비용차 = 퍼센트(Math.min(A.원, B.원), Math.max(A.원, B.원));
+  const 편당 = (s) => ({ 초: s.편 ? s.초 / s.편 : 0, 원: s.편 ? s.원 / s.편 : 0 });
+  const 만든때 = new Date(D.만든때).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const 팀요약 = 팀들.map((t) => { const 목록 = 원본.filter((x) => x.팀 === t); return { 팀: t, 원본수: 목록.length, 분: Math.round(목록.reduce((a, x) => a + x.길이, 0) / 60), A: 합(목록, "A"), B: 합(목록, "B"), 일치: 일치(목록), 빈: 목록.filter((x) => !x.A.편.length && !x.B.편.length).length }; });
+
+  const 막대 = (제목, 단위설명, 값, 표시) => {
+    const 최대 = Math.max(1, ...팀요약.flatMap((t) => [값(t.A), 값(t.B)]));
+    return `<div class="metric"><h3>${제목}<small>${단위설명}</small></h3><div class="src-bars">
+      ${팀요약.map((t) => `<div><div class="src-name">${esc(t.팀)} <span class="meta">· 원본 ${t.원본수}건 · A ${t.A.편}편 · B ${t.B.편}편</span></div>
+        ${["A", "B"].map((k) => `<div class="bar"><span class="ab ${k.toLowerCase()}">${k}</span><div class="track" role="img" aria-label="${esc(t.팀)} 프롬프트 ${k} ${표시(값(t[k]))}"><div class="fill ${k.toLowerCase()}" style="width:${(값(t[k]) / 최대 * 100).toFixed(1)}%"></div></div><span class="val">${표시(값(t[k]))}</span></div>`).join("")}
+      </div>`).join("")}</div>
+      <div class="total">전체 합계 · A <b>${표시(값(A))}</b> · B <b>${표시(값(B))}</b></div></div>`;
+  };
+  const 원본표 = `<table class="sum"><thead><tr><th>원본</th><th>길이</th><th>숏폼 A·B</th><th>편집 A·B</th><th>토큰 A·B</th><th>사용료 A·B</th></tr></thead><tbody>
+    ${팀들.map((t) => 원본.filter((x) => x.팀 === t).map((x) => `<tr><td><b>${esc(짧은이름(x))}</b><span class="sub">${esc(t)}</span></td><td>${걸림(x.길이)}</td><td>${x.A.합.편수}편 · ${x.B.합.편수}편</td><td>${걸림(x.A.합.초)} · ${걸림(x.B.합.초)}</td><td>${수(x.A.합.입력 + x.A.합.출력)} · ${수(x.B.합.입력 + x.B.합.출력)}</td><td>${수(x.A.합.원)}원 · ${수(x.B.합.원)}원</td></tr>`).join("")).join("")}
+  </tbody></table>`;
+
+  const 빈것 = (x) => !x.A.편.length && !x.B.편.length;
+  const 팀원본 = 원본.filter((x) => x.팀 === 고른팀).sort((a, b) => 빈것(a) - 빈것(b));   // 숏폼이 없는 원본은 뒤로
+  if (고른원본 >= 팀원본.length) 고른원본 = 0;
+  const 지금 = 팀원본[고른원본];
+  const 장면 = !지금.A.편.length && !지금.B.편.length
+    ? `<div class="panel">이 원본은 ${지금.A.받아쓴줄 === 0 ? "음성 인식 결과가 나오지 않아" : "음성 인식 결과에 알아들을 수 없는 문장이 많아"} 두 프롬프트 모두 숏폼을 만들지 않았습니다. 공통 지시에 「음성 인식이 무너진 구간은 고르지 않는다」가 들어 있어 의도한 결과입니다.</div>`
+    : 짝짓기(지금.A.편, 지금.B.편).map(([a, b, r], i) => `<article class="scene">
+        <div class="scene-h"><h3>숏폼 ${i + 1}</h3><span class="tag">원본 ${분초((a ?? b).시작)}~${분초((a ?? b).끝)}</span>${a && b ? (r >= 0.6 ? `<span class="same">A·B 구간 일치</span>` : `<span class="diff">A·B 구간 일부 일치</span>`) : `<span class="diff">한쪽에서만 제작</span>`}</div>
+        <div class="scene-b">${쪽(a, "A")}${쪽(b, "B")}</div></article>`).join("");
+
+  앱().innerHTML = `
+  <header class="top"><div class="top-in"><b>숏폼 A·B 시연</b><nav aria-label="바로 가기">
+    <a href="#결론">요약</a><a href="#프롬프트">프롬프트</a><a href="#숫자">시간·비용</a><a href="#결과">결과 영상</a><a href="#방법">측정 기준</a></nav></div></header>
+  <main class="wrap">
+    <div class="eyebrow">THE ALMIGHTY · AX팀 · 숏폼 자동 편집</div>
+    <h1>숏폼 자동 편집 프롬프트 A·B 비교 결과</h1>
+    <p class="sub">11월 10일 회의에서 대표님께서 지시하신 대로, 프롬프트(AI에 주는 편집 지시문)를 달리했을 때 숏폼 결과물과 소요 시간, 비용이 어떻게 달라지는지 비교하였습니다. ${팀들.join(", ")}의 롱폼 원본을 프롬프트 A와 B로 각각 자동 편집하였으며, 화면 틀(배경·자막 글꼴·로고)은 팀별 채널 쇼츠 형식을 따르고 두 프롬프트에 동일하게 적용됩니다.</p>
+    <div class="meta">조회 시각 ${만든때} · 작성 AX팀 김현우 · 시간과 토큰은 자동 편집 프로그램이 작업 중 기록한 실측값이며, 사용료는 토큰 수로 계산한 값입니다</div>
+
+    <div class="verdict" id="결론">
+      <p class="verdict-lead">프롬프트 A는 숏폼마다 게시할 채널을 정해 그 채널의 규칙에 맞추도록, 프롬프트 B는 채널 구분 없이 시청자가 끝까지 보고 반응하도록 편집하라고 지시하였습니다.</p>
+      <p class="verdict-h">두 프롬프트는 <em>원본에서 같은 구간을 고른 경우가 많았고</em>(짝지은 ${전체일치.쌍}쌍 중 ${전체일치.같은}쌍), <em>차이는 주로 제목에서 났습니다</em>(같은 구간 ${전체일치.같은}쌍 중 ${제목다름}쌍의 제목이 다름). 숏폼 길이와 1편당 편집 시간·사용료는 거의 같았습니다.</p>
+      <p class="verdict-more">${팀들.length}개 팀의 원본 ${원본.length}건으로 프롬프트 A는 ${A.편}편, B는 ${B.편}편을 만들었습니다.${A.편 > B.편 ? ` A는 원본마다 최대 3편을 만들고, B는 원본 길이에 따라 편수를 정하도록(15분 미만은 2편) 되어 있어 B가 ${A.편 - B.편}편 적습니다.` : ""} 숏폼 1편당 평균 길이는 A ${평균길이("A")}초, B ${평균길이("B")}초입니다.</p>
+      <div class="facts">
+        <div class="fact"><div class="k">구간 일치</div><div class="v">${전체일치.쌍}쌍 중 ${전체일치.같은}쌍</div><div class="d">A·B가 사용한 구간이 60% 이상 겹치면 일치로 보았습니다.</div></div>
+        <div class="fact"><div class="k">1편당 평균 편집 시간</div><div class="v">A ${Math.round(편당(A).초)}초 · B ${Math.round(편당(B).초)}초</div><div class="d">합계는 A ${걸림(A.초)}, B ${걸림(B.초)}입니다. 합계 차이는 만든 편수 차이에서 나옵니다.</div></div>
+        <div class="fact"><div class="k">1편당 평균 API 사용료</div><div class="v">A ${Math.round(편당(A).원)}원 · B ${Math.round(편당(B).원)}원</div><div class="d">합계는 A ${수(A.원)}원, B ${수(B.원)}원입니다.</div></div>
+      </div>
+      <div class="scroll"><table class="sum team-sum"><thead><tr><th>팀</th><th>원본</th><th>숏폼 A·B</th><th>구간 일치</th><th>편집 시간 A·B</th><th>사용료 A·B</th></tr></thead><tbody>
+        ${팀요약.map((t) => `<tr><td><b>${esc(t.팀)}</b></td><td>${t.원본수}건 · ${t.분}분</td><td>${t.A.편}편 · ${t.B.편}편</td><td>${t.일치.쌍}쌍 중 ${t.일치.같은}쌍</td><td>${걸림(t.A.초)} · ${걸림(t.B.초)}</td><td>${수(t.A.원)}원 · ${수(t.B.원)}원</td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="scope"><span>원본 <b>${원본.length}건</b>(총 ${영상분}분)</span><span>제작 숏폼 <b>${A.편 + B.편}편</b></span><span>토큰 합계 <b>${수(A.토큰 + B.토큰)}</b></span></div>
+    </div>
+
+    <section id="프롬프트">
+      <h2>프롬프트별 지시 내용</h2>
+      <p class="sub">도입 3초 안에 궁금증을 유발할 것, 문장 중간에서 자르지 않을 것, 제목은 두 줄로 줄마다 14자 이내로 쓸 것 등 기본 지시는 같으며, 아래 내용만 다르게 주었습니다.</p>
+      <div class="prompts">
+        <div class="prompt a"><h3><span class="ab a">A</span>채널 규칙 적용형</h3>
+          <div class="one">숏폼마다 게시할 채널을 먼저 정하고, 해당 채널의 규칙에 맞춰 편집하도록 지시하였습니다. AI는 아래 순서로 작업합니다.</div>
+          <ul><li>유튜브 쇼츠, 인스타그램 릴스, 틱톡의 권장 길이와 화면에서 가려지는 영역, 추천 기준을 먼저 정리합니다.</li><li>채널마다 1편씩, 최대 3편을 만듭니다.</li><li>길이와 제목, 해시태그는 해당 채널의 관행을 따릅니다.</li></ul>
+          <details><summary>프롬프트 원문 보기</summary><pre>${esc(D.프롬프트.A.머리)}\n\n${esc(D.프롬프트.A.길이)}</pre></details></div>
+        <div class="prompt b"><h3><span class="ab b">B</span>시청 유지·반응 유도형</h3>
+          <div class="one">채널을 나누지 않고, 시청자가 영상을 끝까지 보고 댓글·저장·공유로 반응하도록 편집하라고 지시하였습니다. AI는 아래 기준으로 작업합니다.</div>
+          <ul><li>도입 1~3초 안에 시청자의 관심을 끄는 장면으로 시작합니다.</li><li>끝까지 시청하도록 늘어지는 부분은 덜어 냅니다.</li><li>마지막은 댓글을 유도하는 질문이나 반전, 여운이 남는 말로 마무리합니다.</li><li>원본 길이에 따라 1~3편을 만듭니다(4분 미만 1편, 15분 미만 2편, 그 이상 3편).</li></ul>
+          <details><summary>프롬프트 원문 보기</summary><pre>${esc(D.프롬프트.B.머리)}\n\n${esc(D.프롬프트.B.길이)}</pre></details></div>
+      </div>
+      ${D.프롬프트.골포스트 && 팀들.includes("골포스트") ? `<div class="panel note-panel"><h3>골포스트 편집 기준</h3><p class="txt">골포스트는 11월 6일 김성효 팀장 피드백을 반영한 편집 기준 위에 A·B 지시를 더했습니다. 한 구간을 그대로 자르지 않고 필요한 문장만 골라 이어 붙이며, 핵심 한마디를 영상 맨 앞에 먼저 보여 줍니다. 통역이 같은 내용을 반복하는 문장과 인터뷰어의 맞장구는 빼고, 질문은 꼭 필요할 때 한 문장만 넣습니다. 자막은 한국어와 영어를 함께 넣고 질문은 「Q.」로 표시합니다.</p></div>` : ""}
+      ${D.프롬프트.맛출장 && 팀들.includes("맛출장") ? `<div class="panel note-panel"><h3>맛출장 편집 기준 (11월 19일 다시 만듦)</h3><p class="txt">맛출장은 정영록 PD의 두 차례 피드백(11월 17일·19일)을 반영해 다시 만들었습니다. 맨 앞에 가장 센 한마디(훅)를 보여 주고, 그 뒤 본문은 원래 영상 순서대로 이어 붙입니다. 훅으로 쓴 장면은 본문에서 뺐습니다. 한두 마디만 떼어 붙이지 않고 구간마다 연속된 장면을 쓰며, 원본에서 4초 안으로 이어지는 곳은 자르지 않습니다. 조각은 1.5초 이상입니다. 정지 화면으로 길이를 채우지 않고, 이음새는 소리를 겹쳐 부드럽게 넘기며, 같은 장면이 이어지는 곳은 짧게 디졸브합니다. 상단 제목에 쓴 메뉴·재료·숫자는 본편에서 실제로 말한 것만 썼습니다.</p></div>` : ""}
+      <div class="common"><details><summary>공통 지시 원문 보기(사운드스루)</summary><pre>${esc(D.프롬프트.공통)}</pre></details>${D.프롬프트.골포스트 ? `<details><summary>공통 지시 원문 보기(골포스트)</summary><pre>${esc(D.프롬프트.골포스트)}</pre></details>` : ""}${D.프롬프트.맛출장 ? `<details><summary>공통 지시 원문 보기(맛출장)</summary><pre>${esc(D.프롬프트.맛출장)}</pre></details>` : ""}</div>
+    </section>
+
+    <section id="숫자">
+      <h2>팀별 소요 시간·토큰·비용</h2>
+      <p class="sub">막대가 짧을수록 시간과 비용이 적게 든 것이며, 수치는 막대 오른쪽에 적었습니다. 합계는 만든 편수에 따라 달라지므로, 같은 팀 안에서도 편수(A·B 옆 숫자)를 함께 보아 주세요.</p>
+      <div class="metrics">
+        ${막대("편집 소요 시간", "음성 받아쓰기·구간 선정·편집 포함", (s) => s.초, 걸림)}
+        ${막대("토큰", "Claude 입력·출력 합계", (s) => s.토큰, 수)}
+        ${막대("API 사용료", "원화 환산(1달러=1,450원)", (s) => s.원, (v) => `${수(v)}원`)}
+      </div>
+      <div class="common"><details><summary>원본별 수치 보기</summary><div class="scroll">${원본표}</div></details></div>
+    </section>
+
+    <section id="결과">
+      <h2>결과 영상</h2>
+      <p class="sub">팀과 원본을 선택하면 해당 원본으로 만든 A·B 숏폼을 볼 수 있으며, 같은 구간을 사용한 A·B 숏폼은 한 줄에 나란히 배치하였습니다.</p>
+      <div class="seg" role="tablist" aria-label="팀 선택">${팀들.map((t) => `<button role="tab" aria-selected="${t === 고른팀}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+      <div class="tabs" role="tablist" aria-label="원본 선택">${팀원본.map((x, i) => `<button role="tab" aria-selected="${i === 고른원본}" data-i="${i}">${esc(짧은이름(x))}<small>${Math.round(x.길이 / 60)}분 · ${x.A.합.편수 + x.B.합.편수}편</small></button>`).join("")}</div>
+      <div id="장면들">${장면}</div>
+    </section>
+
+    <section id="방법">
+      <div class="two">
+        <div class="panel"><h2>측정 기준</h2><ul>
+          <li><b>편집 소요 시간</b> — 음성 받아쓰기(사무실 서버 PC 그래픽카드), 구간 선정(Claude), 세로 화면 편집과 자막 작업 시간을 합산하였습니다. 받아쓰기와 구간 선정은 원본 1건당 한 번 실행되므로 제작 편수로 나누어 각 편에 배분하였습니다. 구글 드라이브에서 원본을 내려받는 시간과 작업 대기 시간은 제외하였습니다.</li>
+          <li><b>토큰</b> — Claude가 응답과 함께 알려 주는 입력·출력 토큰 수를 합산하였습니다. 골포스트는 한국어·영어 자막 작성, 맛출장은 제목 강조 낱말 선정에 드는 토큰도 포함됩니다.</li>
+          <li><b>API 사용료</b> — 토큰 수에 단가(Claude Opus 5.5 기준 100만 토큰당 입력 4달러, 출력 20달러)를 곱해 산출하였으며, 1달러를 1,450원으로 환산하였습니다. 받아쓰기는 자체 PC에서 처리하므로 별도 비용이 발생하지 않습니다.</li>
+        </ul></div>
+        <div class="panel"><h2>미확인 사항</h2><ul>
+          <li>SNS 반응(조회수·저장·댓글)에 따른 A·B 비교는 하지 못했습니다. 11월 11일 이승윤 인터뷰 A·B 1편씩을 테스트 계정에 올렸으나, 출연자가 연예인인 점을 고려해 당일 내렸습니다. 초상권과 소속사 협의가 확인되기 전까지 외부 게시는 보류합니다.</li>
+          <li>제목과 캡션에 쓰인 곡명, 가게 이름, 해시태그는 원자료와 대조하지 않았습니다.</li>
+          <li>맛출장과 골포스트는 이전에 받아 둔 원본으로 진행하였습니다. 회의에서 요청하신 길이별(5분~2시간) 원본은 11월 13일까지 받을 예정입니다.</li>
+          ${팀요약.some((t) => t.빈) ? `<li>골포스트 원본 중 ${팀요약.find((t) => t.팀 === "골포스트")?.빈 ?? 0}건은 음성 인식 결과가 없거나 알아들을 수 없는 문장이 많아 숏폼을 만들지 않았습니다.</li>` : ""}
+          <li>이 페이지의 영상은 용량 제한으로 다시 압축하여 실제 결과물보다 화질이 낮습니다.</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <footer><span>THE ALMIGHTY · AX팀 — 더올마이티 임직원 전용 내부 보고 자료입니다. 영상의 다운로드와 외부 공유를 삼가 주세요.</span>${로컬 ? "" : `<a href="#" id="logout">로그아웃</a>`}</footer>
+  </main>`;
+
+  const 다시 = () => { const y = scrollY; 그리기(); scrollTo(0, y); };
+  document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => { 고른팀 = b.dataset.t; 고른원본 = 0; 다시(); }));
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => { 고른원본 = Number(b.dataset.i); 다시(); }));
+  document.getElementById("logout")?.addEventListener("click", async (e) => { e.preventDefault(); await SB.auth.signOut({ scope: "local" }); location.reload(); });
+}
+
+시작();
+</script>
+</body>
+</html>
