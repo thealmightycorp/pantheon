@@ -61,6 +61,12 @@ async function mount(session) {
 }
 
 // 좁은 화면(1100px 이하)에서 왼쪽 메뉴는 가로로 미는 줄이 된다 — 지금 화면 항목이 줄 밖에 있으면 줄만 옆으로 밀어 보이게(페이지는 안 움직임)
+// 옆으로 밀리는 줄에서 왼쪽·오른쪽에 가려진 항목이 있는지 — 'l' · 'r' · 'lr' · '0' (CSS 가 그쪽 끝을 흐리게)
+function ptMoreSide(el) {
+  if (innerWidth > 1100) return '0';
+  const l = el.scrollLeft > 2, r = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+  return (l ? 'l' : '') + (r ? 'r' : '') || '0';
+}
 function keepActiveInView(bar) {
   if (!bar) return;
   const f = () => {
@@ -71,7 +77,7 @@ function keepActiveInView(bar) {
     if (ar.left < br.left || ar.right > br.right) bar.scrollLeft += ar.left - br.left - (bar.clientWidth - ar.width) / 2;
   };
   // 오른쪽에 더 있는지 표시(CSS 가 끝을 흐리게) — 끝까지 밀면 지움
-  const more = () => bar.setAttribute('data-more', innerWidth <= 1100 && bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 2 ? '1' : '0');
+  const more = () => bar.setAttribute('data-more', ptMoreSide(bar));
   new MutationObserver(() => { f(); more(); }).observe(bar, {subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed', 'class']});
   bar.addEventListener('scroll', more, {passive: true}); addEventListener('resize', more);
   f(); more();
@@ -80,7 +86,7 @@ keepActiveInView(document.querySelector('.pt-v2 > .pt-sidebar'));
 
 // 화면 안 옆으로 밀리는 탭 줄(.tabs)도 오른쪽에 더 있으면 끝을 흐리게 — 화면이 바뀔 때마다 다시 본다
 const markScrollers = () => document.querySelectorAll('.pt-v2 .page .tabs').forEach(el => {
-  const upd = () => el.setAttribute('data-more', innerWidth <= 1100 && el.scrollLeft + el.clientWidth < el.scrollWidth - 2 ? '1' : '0');
+  const upd = () => el.setAttribute('data-more', ptMoreSide(el));
   if (!el.dataset.ptScroll) { el.dataset.ptScroll = '1'; el.addEventListener('scroll', upd, {passive: true}); }
   upd();
 });

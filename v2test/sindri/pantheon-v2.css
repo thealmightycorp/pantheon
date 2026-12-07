@@ -47,3 +47,9 @@ body{background:var(--ground);color:var(--text);color-scheme:light}
 @media (max-width:1100px){
   .pt-v2 > .pt-sidebar[data-more="1"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
 }
+/* 옆으로 밀리는 줄(메뉴 줄·화면 안 탭 줄) — 가려진 항목이 있는 쪽 끝 40px 흐림. 왼쪽은 'l', 오른쪽은 'r', 둘 다 'lr' */
+@media (max-width:1100px){
+  .pt-v2 [data-more="r"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+  .pt-v2 [data-more="l"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px);mask-image:linear-gradient(to right,transparent,#000 40px)}
+  .pt-v2 [data-more="lr"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+}
