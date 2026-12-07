@@ -70,8 +70,11 @@ function keepActiveInView(bar) {
     const br = bar.getBoundingClientRect(), ar = a.getBoundingClientRect();
     if (ar.left < br.left || ar.right > br.right) bar.scrollLeft += ar.left - br.left - (bar.clientWidth - ar.width) / 2;
   };
-  new MutationObserver(f).observe(bar, {subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed', 'class']});
-  f();
+  // 오른쪽에 더 있는지 표시(CSS 가 끝을 흐리게) — 끝까지 밀면 지움
+  const more = () => bar.setAttribute('data-more', innerWidth <= 1100 && bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 2 ? '1' : '0');
+  new MutationObserver(() => { f(); more(); }).observe(bar, {subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed', 'class']});
+  bar.addEventListener('scroll', more, {passive: true}); addEventListener('resize', more);
+  f(); more();
 }
 keepActiveInView(document.querySelector('.pt-v2 > .pt-sidebar'));
 

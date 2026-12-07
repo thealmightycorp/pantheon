@@ -43,3 +43,7 @@ body{background:var(--ground);color:var(--text);color-scheme:light}
 @media (max-width:1100px){ .pt-v2 > .rail .rb[aria-pressed="true"],.pt-v2 > .rail .rb[aria-current="page"]{background:var(--surface)} }
 /* 머리 로고와 숫자 사이를 조금 띄움 */
 .pt-v2 .pt-head-logo{right:calc(100% + 18px)}
+/* 좁은 화면 가로 메뉴 줄 — 오른쪽에 더 있으면 끝을 흐리게(잘린 글자가 아니라 옆으로 밀리는 줄로 보이게). 끝까지 밀면 흐림 없음 */
+@media (max-width:1100px){
+  .pt-v2 > .pt-sidebar[data-more="1"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+}
