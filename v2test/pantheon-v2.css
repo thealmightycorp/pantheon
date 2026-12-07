@@ -1,0 +1,26 @@
+/* 판테온 v2.1 — 이그드라실·궁니르 셸 맞춤 (킷 pantheon-tokens-v2.css · 앱 style.css 다음에 읽음)
+   기존 셸(.shell · 고정 .sidebar · main 왼쪽 여백 · 위 막대)을 v2 격자(윗줄 → 색 머리 → 왼쪽 메뉴 + 일하는 칸)에 앉힌다.
+   앱 CSS 가 html[data-app] 로 세게 걸어 둔 곳이 있어 숨기는 것만 !important 를 쓴다. */
+/* 킷 부품 지키기 — 앱의 공통 nav{flex-direction:column} 이 시스템 아이콘 줄을 세로로 세움 */
+.pt-v2 .pt-switch{flex-direction:row;gap:4px;margin-top:0;width:auto}
+.pt-v2 .pt-switch a{padding:3px}
+.pt-v2 .pt-topbar,.pt-v2 .pt-mini-in{height:auto}
+/* 왼쪽 메뉴 */
+.pt-v2 > .sidebar{position:sticky;inset:auto;top:calc(var(--pt-mini-h) + 12px);width:auto;height:auto;
+  max-height:calc(100svh - var(--pt-mini-h) - 24px);overflow-y:auto;background:transparent;border-right:0;padding:0;z-index:1}
+.pt-v2 > .sidebar nav{margin-top:6px}
+.pt-v2 .sidebar .brand,.pt-v2 .sidebar .pt-brand,.pt-v2 .sidebar .workspace,.pt-v2 .sidebar .nav-caption,.pt-v2 .sidebar .help-card{display:none!important}
+.pt-v2 .pt-me-row .avatar{display:none}
+/* 일하는 칸 */
+.pt-v2 > main{margin:0!important;padding:0;min-width:0;width:auto!important;max-width:none}
+.pt-v2 > main > .topbar{display:none!important}
+.pt-v2 .page{background:var(--surface);border-radius:var(--radius-card);padding:28px 28px 20px;max-width:none;margin:0}
+.pt-v2 .page-heading h1{font-family:var(--font);font-weight:800}
+.pt-v2 .title-dot,.pt-v2 .page-heading .eyebrow{display:none}
+@media (max-width:1100px){
+  .pt-v2 > .sidebar{position:static;max-height:none;display:flex!important;flex-direction:row;align-items:center;gap:6px;
+    overflow-x:auto;overflow-y:hidden;margin-bottom:14px;padding:0 0 4px;width:auto!important;border:0}
+  .pt-v2 > .sidebar nav{display:flex;flex-direction:row;gap:2px;margin:0;width:auto}
+  .pt-v2 > .sidebar .sidebar-bottom{display:flex!important;flex-direction:row;margin:0;padding:0}
+  .pt-v2 .page{padding:18px 16px}
+}

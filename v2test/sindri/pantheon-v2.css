@@ -1,0 +1,32 @@
+/* 판테온 v2.1 — 신드리 셸 맞춤 (킷 pantheon-tokens-v2.css 다음에 읽음)
+   윗줄·색 머리·왼쪽 메뉴는 킷 그대로(밝은 바탕), 작업실(main.work)과 대화 상자만 원래 대장간 색(어두운 패널)으로 둔다.
+   킷 토큰이 :root 의 공용 이름(--ground·--text …)을 밝게 바꾸므로, 작업실 안에서만 대장간 값으로 되돌린다. */
+body{background:var(--ground);color:var(--text);color-scheme:light}
+.pt-v2 > main.work,.dlg{
+  --ground:var(--anvil); --surface:var(--iron); --raised:var(--slag); --text:var(--bone); --muted:var(--ash); --faint:var(--cinder);
+  --border:var(--seam); --control:var(--seam); --rule:var(--seam); --active:var(--slag);
+  --accent:var(--brass); --accent-pale:rgba(227,167,59,.14); --accent-ink:var(--brass-hot);
+  --negative:#E5685C; --negative-pale:rgba(229,104,92,.14); --negative-ink:#F3A097; --warning:#E3A73B; --warning-ink:#F2BD5C;
+  --pill-neutral-bg:var(--slag); --pill-neutral-ink:var(--bone);
+  color-scheme:dark; color:var(--bone)}
+.pt-v2 > main.work{background:var(--anvil);border-radius:var(--radius-card,18px);min-height:calc(100svh - 120px);padding:22px 24px 220px}
+/* 왼쪽 메뉴(아이콘 줄) — 넓은 화면에서만 킷 메뉴처럼 밝게. 좁은 화면은 원래대로 아래 고정 막대 */
+@media (min-width:1101px){
+  .pt-v2 > .rail{position:sticky;top:calc(var(--pt-mini-h) + 12px);height:auto;max-height:calc(100svh - var(--pt-mini-h) - 24px);
+    align-items:stretch;background:transparent;border-right:0;padding:0;gap:2px}
+  .pt-v2 > .rail .mark{display:none}
+  .pt-v2 > .rail .rb{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:36px;padding:0 10px;
+    border-radius:var(--radius-nav);color:var(--muted);font-size:var(--fs-body);font-weight:500;background:transparent}
+  .pt-v2 > .rail .rb svg{width:16px;height:16px;stroke-width:1.5}
+  .pt-v2 > .rail .rb:hover{background:var(--surface);color:var(--text)}
+  .pt-v2 > .rail .rb[aria-current],.pt-v2 > .rail .rb.on{background:var(--surface);color:var(--text)}
+  .pt-v2 > .rail .gap{flex:0 0 14px}
+  .dockwrap{left:max(0px,calc((100vw - 1440px) / 2)) !important;right:max(0px,calc((100vw - 1440px) / 2)) !important;padding-left:260px !important}
+}
+@media (max-width:1100px){
+  .pt-v2 > .rail{margin:0}
+  .pt-v2 > main.work{padding:14px 12px 320px}
+  .pt-v2 > .rail{border-top:0;background:transparent}
+}
+/* 좁은 화면: 아이콘 줄이 아래 고정 막대가 아니라 머리 밑에 오므로 프롬프트 독을 화면 아래에 붙인다 */
+@media (max-width:760px){ .dockwrap{bottom:10px} }
