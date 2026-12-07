@@ -26,3 +26,13 @@
 }
 /* 킷 점검표: 버튼·메뉴 끝 ↗ 화살표 쓰지 않음 — 사이드바 바깥 링크 표시 숨김 */
 .pt-v2 .sidebar .nav-item > i[aria-hidden="true"],.pt-v2 .sidebar .pt-nav-item > i[aria-hidden="true"]{display:none}
+/* 색 머리 로고 — 킷은 로고를 아래로 내려 머리 밖으로 잘리게 둠. 머리 높이 안에 세로 가운데, 원 전체가 보이게 (12/7 팀장님) */
+.pt-v2 > .pt-head{align-items:stretch}
+.pt-v2 > .pt-head > div:first-child{align-self:flex-end}
+.pt-v2 .pt-nums-wrap{align-items:flex-end}
+.pt-v2 .pt-head-logo{top:50%;bottom:auto;transform:translateY(-50%);height:calc(100% + 30px);max-height:150px;width:auto;aspect-ratio:1/1;object-fit:contain}
+@media (max-width:1100px){ .pt-v2 .pt-head-logo{height:calc(100% + 24px);max-height:116px} }
+/* 내용이 짧은 화면에서 격자가 남는 높이를 윗줄·색 머리 사이로 나눠 머리가 내려가던 것 — 줄을 위에 붙인다 */
+.pt-app.pt-v2{align-content:start}
+/* 머리 로고와 숫자 사이를 조금 띄움 */
+.pt-v2 .pt-head-logo{right:calc(100% + 18px)}

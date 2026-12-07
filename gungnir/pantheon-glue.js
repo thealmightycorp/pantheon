@@ -60,6 +60,21 @@ async function mount(session) {
   try { if (NUMS[APP]) PantheonTop.setNums(await NUMS[APP](uid)); } catch (e) { console.warn('판테온 머리 숫자를 읽지 못함', e); }
 }
 
+// 좁은 화면(1100px 이하)에서 왼쪽 메뉴는 가로로 미는 줄이 된다 — 지금 화면 항목이 줄 밖에 있으면 줄만 옆으로 밀어 보이게(페이지는 안 움직임)
+function keepActiveInView(bar) {
+  if (!bar) return;
+  const f = () => {
+    if (innerWidth > 1100) return;
+    const a = bar.querySelector('[aria-current="page"],[aria-current="true"],[aria-pressed="true"],.nav-item.active');
+    if (!a) return;
+    const br = bar.getBoundingClientRect(), ar = a.getBoundingClientRect();
+    if (ar.left < br.left || ar.right > br.right) bar.scrollLeft += ar.left - br.left - (bar.clientWidth - ar.width) / 2;
+  };
+  new MutationObserver(f).observe(bar, {subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed', 'class']});
+  f();
+}
+keepActiveInView(document.querySelector('.pt-v2 > .pt-sidebar'));
+
 // 로그인돼 있으면 바로, 아니면 앱이 로그인할 때까지 기다린다(앱은 따로 만든 연결이라 2초마다 저장된 로그인을 다시 본다)
 (async function wait() {
   const { data } = await SB.auth.getSession();

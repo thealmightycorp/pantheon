@@ -236,8 +236,8 @@ select,input[type=text],input[type=number],input[type=email],input[type=password
 }
 @media (prefers-reduced-motion:reduce){.tile.forging::before{animation:none;opacity:.7}.spin{animation-duration:2.4s}.tile .cap{transition:none}}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="pantheon-kit/pantheon-tokens-v2.css?v=1dc633bc69">
-<link rel="stylesheet" href="pantheon-v2.css?v=1dc633bc69">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="pantheon-kit/pantheon-tokens-v2.css?v=f51f03d358">
+<link rel="stylesheet" href="pantheon-v2.css?v=f51f03d358">
 </head>
 <body>
 <div class="shell pt-app pt-v2">
@@ -808,6 +808,6 @@ const boot = (pct, txt) => { const b = document.getElementById('bootbar'), s = d
   setInterval(async () => { if (!document.hidden && $dlg.hidden) { const lm = await mcp('hf_models', {}).catch(() => null); if (lm?.limit != null) limit.limit = Number(lm.limit); await Promise.all([loadGens(), loadReqs()]).catch(() => {}); render(); } }, 60000);
 })();
 </script>
-<script type="module" src="pantheon-glue.js?v=1dc633bc69" data-app="sindri" data-sb="https://dwoiobqucmikbtikfjwk.supabase.co" data-key="sb_publishable_K6BW26u2jRkTBDwuMqaaFA_3HkfnOc9" data-kit="./pantheon-kit/"></script>
+<script type="module" src="pantheon-glue.js?v=f51f03d358" data-app="sindri" data-sb="https://dwoiobqucmikbtikfjwk.supabase.co" data-key="sb_publishable_K6BW26u2jRkTBDwuMqaaFA_3HkfnOc9" data-kit="./pantheon-kit/"></script>
 </body>
 </html>
