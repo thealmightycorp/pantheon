@@ -73,7 +73,10 @@ button{font:inherit;color:inherit}
 .wall{column-width:250px;column-gap:10px}
 .tile{display:block;width:100%;break-inside:avoid;margin:0 0 10px;position:relative;border:0;padding:0;border-radius:var(--r-tile);overflow:hidden;background:var(--iron);cursor:zoom-in}
 .tile img,.tile video{display:block;width:100%;height:auto}
-.tile video{background:#000;object-fit:cover}
+.tile video{background:#000;object-fit:cover;min-height:120px}
+.tile .playmark{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(0,0,0,.55);pointer-events:none}
+.tile .playmark::after{content:'';position:absolute;left:18px;top:14px;border-style:solid;border-width:9px 0 9px 14px;border-color:transparent transparent transparent #fff}
+.tile:hover .playmark{opacity:0}
 .tile .tag b{color:var(--brass-hot);margin-right:3px;font-size:9px}
 .tile .cap{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;background:linear-gradient(transparent,rgba(10,10,12,.86));text-align:left;opacity:0;transition:opacity .15s}
 .tile:hover .cap,.tile:focus-visible .cap{opacity:1}
@@ -335,7 +338,7 @@ const WF_TIP = {create: '글(프롬프트)만으로 새로 만듭니다.', image
 const tip = k => GLOSS[k] ? `<button type="button" class="q" aria-label="${esc(lab(k))} 설명"><span aria-hidden="true">?</span><span class="pop" role="tooltip">${esc(GLOSS[k])}</span></button>` : '';
 
 // ── 상태
-let me = null, models = [], gens = [], urls = {}, limit = {spent: 0, limit: 0}, busy = false, err = '', reqs = [];
+let me = null, models = [], gens = [], urls = {}, uexp = {}, noThumb = new Set(), limit = {spent: 0, limit: 0}, busy = false, err = '', reqs = [];
 let kind = ls.get('kind', 'image'), wf = ls.get('wf', 'create'), sel = null, form = {}, media = {}, purpose = ls.get('purpose', ''), aq = '', akind = '', showList = false;
 let poll = null, pop = null, mq = '', needPurpose = false;
 
@@ -354,20 +357,33 @@ async function loadModels() {
   if (error) throw error;
   models = (data || []).map(m => ({...m, wfk: wfOf(m)}));
 }
+// 12-09 데이터 전송량 줄이기 — 서명 주소를 브라우저에 24시간 보관(남은 시간 2시간 넘으면 다시 씀)
+const ucKey = () => 'sindri.urls.' + (me?.id || '');
+function ucLoad() {
+  try { const o = JSON.parse(localStorage.getItem(ucKey()) || '{}'), now = Date.now();
+    for (const [p, v] of Object.entries(o)) if (v && v[1] - now > 7200e3 && !urls[p]) { urls[p] = v[0]; uexp[p] = v[1]; } } catch {}
+}
+function ucSave() {
+  try { const now = Date.now(), o = {}; for (const p in uexp) if (uexp[p] - now > 7200e3 && urls[p]) o[p] = [urls[p], uexp[p]];
+    localStorage.setItem(ucKey(), JSON.stringify(o)); } catch {}
+}
+const small = p => urls[p + '.thumb.jpg'] || urls[p];
 async function loadGens() {
   const { data, error } = await SB.from('pt_hf_gen').select('id,at,model,model_path,kind,mode,prompt,purpose,params,est_usd,usd,status,error,files,saved_at,via').eq('uid', me.id).order('at', {ascending: false}).order('id', {ascending: false}).limit(1000);
   if (error) throw error;
   gens = data || [];
-  const need = gens.flatMap(g => (g.files || []).map(f => f.path)).filter(p => !urls[p]);
+  ucLoad();
+  const need = gens.flatMap(g => (g.files || []).flatMap(f => (f.type || '').startsWith('image/') ? [f.path, f.path + '.thumb.jpg'] : [f.path])).filter(p => !urls[p] && !noThumb.has(p));
   for (let i = 0; i < need.length; i += 100) {
-    const { data: su } = await SB.storage.from('pt-hf').createSignedUrls(need.slice(i, i + 100), 3600 * 6);
-    (su || []).forEach((x, k) => { if (x.signedUrl) urls[need[i + k]] = x.signedUrl; });
+    const { data: su } = await SB.storage.from('pt-hf').createSignedUrls(need.slice(i, i + 100), 86400);
+    (su || []).forEach((x, k) => { const p = need[i + k]; if (x.signedUrl) { urls[p] = x.signedUrl; uexp[p] = Date.now() + 86400e3; } else if (p.endsWith('.thumb.jpg')) noThumb.add(p); });
   }
+  ucSave();
   const m0 = new Date(Date.now() + 9 * 3600e3); const start = Date.UTC(m0.getUTCFullYear(), m0.getUTCMonth(), 1) - 9 * 3600e3;
   limit.spent = gens.filter(g => new Date(g.at).getTime() >= start).reduce((a, g) => a + (g.status === 'completed' ? Number(g.usd) : ['queued', 'in_progress'].includes(g.status) ? Number(g.est_usd) : 0), 0);
   const open = gens.filter(g => ['queued', 'in_progress'].includes(g.status) || (g.status === 'completed' && !g.saved_at));
   clearTimeout(poll);
-  if (open.length) poll = setTimeout(async () => { await Promise.all(open.slice(0, 3).map(g => mcp('hf_status', {gen_id: g.id}).catch(() => {}))); await loadGens(); render(); }, 5000);
+  if (open.length) poll = setTimeout(async () => { await Promise.all(open.slice(0, 3).map(g => mcp('hf_status', {gen_id: g.id, light: true}).catch(() => {}))); await loadGens(); render(); }, 5000);
 }
 
 // ── 모델·작업 고르기
@@ -460,7 +476,7 @@ let reqAmt = 50;
 async function loadReqs() { const { data } = await SB.from('pt_hf_limit_req').select('id,at,add_usd,status,reason').eq('uid', me.id).order('id', {ascending: false}).limit(5); reqs = data || []; }
 function mediaHtml(k, p, req) {
   const many = p.type === 'array', max = many ? (p.maxItems || 16) : 1, list = media[k] || [], mk = mediaKind(k);
-  const thumb = x => { const g = x.gen ? gens.find(g => g.id === x.gen) : null; const u = g ? (urls[((g.files || []).find(f => (f.type || '').startsWith(mk)) || (g.files || [])[0] || {}).path] || '') : x.preview;
+  const thumb = x => { const g = x.gen ? gens.find(g => g.id === x.gen) : null; const ff = g ? ((g.files || []).find(f => (f.type || '').startsWith(mk)) || (g.files || [])[0] || {}) : {}; const u = g ? ((mk === 'image' ? small(ff.path) : urls[ff.path]) || '') : x.preview;
     return `<div class="slot" title="${esc(lab(k))}">${u ? (mk === 'video' ? `<video src="${esc(u)}#t=0.1" muted preload="metadata"></video>` : mk === 'image' ? `<img src="${esc(u)}" alt="">` : '음성') : '<span class="spin" aria-hidden="true"></span>'}<button class="x" type="button" data-rm="${k}" data-i="${list.indexOf(x)}" aria-label="${esc(lab(k))} 빼기">×</button></div>`; };
   return `<div class="slotgrp">${list.map(thumb).join('')}${list.length < max ? `<button class="slot add ${req && !list.length ? 'need' : ''}" type="button" data-pop="media:${k}" aria-label="${esc(lab(k))} 넣기">+<br>${esc(lab(k).replace(/ 사진| 영상| 음성/, m => m))}</button>` : ''}</div>`;
 }
@@ -513,7 +529,7 @@ function dockHtml() {
   </div></div>`;
 }
 function tileHtml(g) {
-  const f = (g.files || [])[0], u = f && urls[f.path], open = ['queued', 'in_progress'].includes(g.status), bad = ['failed', 'nsfw', 'error', 'canceled'].includes(g.status);
+  const f = (g.files || [])[0], u = f && ((f.type || '').startsWith('image/') ? small(f.path) : urls[f.path]), open = ['queued', 'in_progress'].includes(g.status), bad = ['failed', 'nsfw', 'error', 'canceled'].includes(g.status);
   const ar = String(g.params?.aspect_ratio || '1:1').split(':').map(Number), ratio = ar.length === 2 && ar[0] && ar[1] ? `${ar[0]}/${ar[1]}` : '1/1';
   if (open || (g.status === 'completed' && !u)) {
     const at = g.status === 'queued' ? 0 : g.status === 'in_progress' ? 1 : 2;
@@ -524,7 +540,7 @@ function tileHtml(g) {
   }
   if (bad || !u) return `<button class="tile failed" type="button" data-open="${g.id}"><b>${/저작권|copyright/i.test(g.error || '') ? '저작권 문제로 차단됨' : /실존 인물/.test(g.error || '') ? '실존 인물 문제로 차단됨' : g.status === 'nsfw' ? '내용 검사에서 거절됨' : '만들지 못함'}</b><span>비용은 청구되지 않았습니다</span></button>`;
   const vid = (f.type || '').startsWith('video/');
-  return `<button class="tile" type="button" data-open="${g.id}" aria-label="${esc(g.purpose)} · ${esc(g.model)} 크게 보기">${vid ? `<video src="${esc(u)}" style="aspect-ratio:${ratio}" muted preload="metadata" playsinline loop autoplay data-auto></video>` : `<img src="${esc(u)}" alt="" loading="lazy">`}
+  return `<button class="tile" type="button" data-open="${g.id}" aria-label="${esc(g.purpose)} · ${esc(g.model)} 크게 보기">${vid ? `<video src="${esc(u)}" style="aspect-ratio:${ratio}" muted preload="none" playsinline loop data-hover></video><span class="playmark" aria-hidden="true"></span>` : `<img src="${esc(u)}" alt="" loading="lazy">`}
     ${vid || (g.files || []).length > 1 ? `<span class="kind">${vid ? `<span class="tag"><b>▶</b>영상${g.params?.duration ? ' ' + g.params.duration + '초' : ''}</span>` : ''}${(g.files || []).length > 1 ? `<span class="tag">${g.files.length}장</span>` : ''}</span>` : ''}
     <span class="cap"><b>${esc(g.purpose)}</b><span>${esc(g.prompt || g.model)}</span></span></button>`;
 }
@@ -628,7 +644,7 @@ function viewer(id) {
 function picker(k) {
   const mk = mediaKind(k), xs = gens.filter(g => g.status === 'completed' && (g.files || []).some(f => (f.type || '').startsWith(mk) && urls[f.path]));
   $dlg.innerHTML = `<div class="sheet pick" role="dialog" aria-modal="true" aria-labelledby="pkt"><h2 id="pkt">아카이브에서 ${mk === 'video' ? '영상' : mk === 'audio' ? '음성' : '사진'} 고르기</h2>
-    ${xs.length ? `<div class="wall">${xs.map(g => { const f = g.files.find(f => (f.type || '').startsWith(mk)); return `<button class="tile" type="button" data-pickgen="${g.id}" data-k="${k}" aria-label="${esc(g.purpose)}">${mk === 'video' ? `<video src="${esc(urls[f.path])}#t=0.1" muted preload="metadata"></video>` : `<img src="${esc(urls[f.path])}" alt="" loading="lazy">`}</button>`; }).join('')}</div>` : '<p class="hint">아카이브에 고를 것이 없습니다.</p>'}
+    ${xs.length ? `<div class="wall">${xs.map(g => { const f = g.files.find(f => (f.type || '').startsWith(mk)); return `<button class="tile" type="button" data-pickgen="${g.id}" data-k="${k}" aria-label="${esc(g.purpose)}">${mk === 'video' ? `<video src="${esc(urls[f.path])}#t=0.1" muted preload="metadata"></video>` : `<img src="${esc(small(f.path))}" alt="" loading="lazy">`}</button>`; }).join('')}</div>` : '<p class="hint">아카이브에 고를 것이 없습니다.</p>'}
     <div class="acts"><button class="btn quiet" type="button" data-close>닫기</button></div></div>`;
   $dlg.hidden = false;
 }
@@ -727,6 +743,7 @@ document.addEventListener('click', e => { if (pop && !e.target.closest('.dock') 
 const vio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { const v = x.target; if (x.isIntersecting) v.play().catch(() => {}); else v.pause(); }), {threshold: .25}) : null;
 new MutationObserver(() => { document.querySelectorAll('video[data-auto]:not([data-seen])').forEach(v => { v.dataset.seen = '1'; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); return; } vio?.observe(v); }); }).observe(document.getElementById('app'), {childList: true, subtree: true});
 $app.addEventListener('pointerover', e => { const v = e.target.closest?.('.tile')?.querySelector('video[data-hover]'); if (v) v.play().catch(() => {}); });
+$app.addEventListener('pointerout', e => { const tl = e.target.closest?.('.tile'); if (tl && !tl.contains(e.relatedTarget)) tl.querySelector('video[data-hover]')?.pause(); });
 $app.addEventListener('pointerout', e => { const v = e.target.closest?.('.tile')?.querySelector('video[data-hover]'); if (v && !e.relatedTarget?.closest?.('.tile')?.contains(v)) v.pause(); });
 
 

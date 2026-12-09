@@ -4076,7 +4076,7 @@ async function openProposal(id, keep) {
   $('#ai-go')?.addEventListener('click', ev => {
     const usd = +ev.target.dataset.usd || 0, n = d.images.ai_estimate?.count;
     ev.target.disabled = true;
-    if (usd) go({status: 'working'}, {kind: 'generate', input: {approved_usd: usd}}, `AI 이미지 ${n}장 생성을 승인했습니다 (예상 $${usd})`, '생성을 시작합니다. 진행률은 화면에서 확인할 수 있습니다.');
+    if (usd) go({status: 'working'}, {kind: 'generate', input: {approved_usd: usd, ...(d.images.ai_estimate?.keys ? {keys: d.images.ai_estimate.keys} : {}), ...(d.images.ai_estimate?.preview ? {preview: true} : {})}}, `AI 이미지 ${n}장 생성을 승인했습니다 (예상 $${usd})`, '생성을 시작합니다. 진행률은 화면에서 확인할 수 있습니다.');
     else go({status: 'working'}, {kind: 'generate', input: {}}, 'AI 이미지 생성을 요청했습니다', '견적을 확인해 바로 생성합니다. 금액이 크면 승인 버튼이 다시 표시됩니다.');
   });
   // 11-13 대표님 개선안 4 — 팬·SNS 조사를 나중에 추가 · 결과로 컨셉 다시 생성
