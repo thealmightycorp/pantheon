@@ -5461,6 +5461,7 @@ async function start() {
   me = session.user; guestBanner(me);
   const [can, adm, mem, sc, ic, sv, ai] = await Promise.all([SB.rpc('pt_can_use'), SB.rpc('pt_is_admin'), SB.from('hd_member').select('name,role,status').eq('id', me.id).maybeSingle(), SB.rpc('pt_studio_can'), SB.rpc('pt_ipchart_can'), SB.rpc('pt_server_can'), SB.rpc('pt_ai_usage_can')]);
   studioCan = !sc.error && !!sc.data; ipcCan = !ic.error && !!ic.data; serverCan = !sv.error && sv.data === true; aiCan = !ai.error && ai.data === true;            // 제안서 스튜디오 — 시험 기간 3명만 (함수가 없거나 거절이면 숨김)
+  if (String(can.error?.message || '').includes('헤임달만')) { await SB.auth.signOut({scope: 'local'}); return loginScreen('이 계정은 헤임달만 이용하실 수 있습니다. 회의 녹음·회의록은 헤임달(route82.github.io/heimdall)에서 이용해 주세요.'); }   // 12-09 슈퍼홀릭·라피스 계정
   if (!can.data) { const left = mem.data?.status === 'left'; await SB.auth.signOut({scope: 'local'}); return loginScreen(left ? '퇴사 처리된 계정입니다. 더 이상 이용하실 수 없습니다.' : '헤임달에서 아직 승인되지 않은 계정입니다. 승인 후 다시 로그인해 주세요.'); }
   isAdmin = !!adm.data; myName = mem.data?.name || me.email;
   $('#login').hidden = true;
