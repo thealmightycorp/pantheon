@@ -103,8 +103,8 @@ b,strong,th{font-weight:600}
 </div>
 <div class="tip" id="tip" hidden></div>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
-const SB = createClient('https://dwoiobqucmikbtikfjwk.supabase.co', 'sb_publishable_K6BW26u2jRkTBDwuMqaaFA_3HkfnOc9');
+import { pantheonClient } from '../pantheon-auth.js';   // 12-13 로그인 통일
+const SB = pantheonClient();
 const $app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const POLL = 60000, STALE = 3 * 3600e3;

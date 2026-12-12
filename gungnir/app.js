@@ -5,7 +5,7 @@
    · 누가·언제·무엇을 = DB 트리거가 pt_change 에 남김 (화면은 그 기록을 보여 주기만)
    · 질문·명함 인식 = pt_ask 에 넣으면 사무실 PC 궁니르 봇이 Claude 로 처리해 답을 씀 (키는 PC 에만)
    · 이번 범위 = 10/21 회의 지시(엔티티 DB·등록·명함·회사 연결·연락) — 모니터링·딜은 숨김 */
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { pantheonClient, watchSharedLogout } from './pantheon-auth.js';   // 12-13 로그인 통일 — 판테온 공용 로그인 쿠키
 
 // 판테온 지도에서 바로 들어오는 일회용 로그인 링크 (11-07 홍석진 대표님) — 화면 주소(#chart)와 로그인 정보(#access_token=…)가 「#chart#access_token=…」처럼 겹쳐 오면
 // 로그인 정보만 주소에 남겨 supabase 가 읽게 하고, 화면은 로그인 뒤에 연다. 지도는 ?go=<화면> 으로 보내도 된다(이쪽이 확실함)
@@ -28,7 +28,8 @@ if (SLACK_ERR) { sessionStorage.removeItem('pt_slack'); try { history.replaceSta
 const LINK_ERR = !SLACK_ERR && /error_code=|error=access_denied/.test(location.hash || '') ? (HANDOFF.on ? '이미 사용했거나 만료된 로그인 링크입니다. 판테온 지도에서 다시 눌러 주세요.' : '이미 사용했거나 만료된 링크입니다. 로그인 화면의 「처음이거나 비밀번호를 잊었어요」에서 다시 요청하고, 가장 최근에 받은 메일의 링크를 클릭해 주세요.') : '';
 if (LINK_ERR) try { history.replaceState(null, '', location.pathname); } catch {}
 const SB_URL = 'https://dwoiobqucmikbtikfjwk.supabase.co';
-const SB = createClient(SB_URL, 'sb_publishable_K6BW26u2jRkTBDwuMqaaFA_3HkfnOc9');
+const SB = pantheonClient(SB_URL, 'sb_publishable_K6BW26u2jRkTBDwuMqaaFA_3HkfnOc9');
+watchSharedLogout(() => { if (typeof me !== 'undefined' && me) location.reload(); });   // 다른 판테온 시스템에서 로그아웃하면 돌아올 때 로그인 화면으로
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const icons = {review:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 1.5 1.5L12 8 M8 15l1.5 1.5L12 14 M14 9.5h3 M14 15.5h3"/>',chart:'<path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/>',studio:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/>',home:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',entities:'<path d="M12 3 3 8l9 5 9-5-9-5Z M3 12l9 5 9-5 M3 16l9 5 9-5"/>',contacts:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M8 17c0-4 8-4 8 0 M2 7h3 M2 12h3 M2 17h3"/>',admin:'<path d="m10 3-1 3-3 1-3 3 2 2-1 4 3 3 3-1 2 3 4-1 1-3 3-1 1-4-3-2 1-3-3-3-3 1Z"/><circle cx="12" cy="12" r="3"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',bell:'<path d="M5 16h14l-2-3V8a5 5 0 0 0-10 0v5l-2 3Z M10 20h4"/>',plus:'<path d="M12 5v14 M5 12h14"/>',upload:'<path d="M12 16V4 m-5 5 5-5 5 5 M4 15v5h16v-5"/>',download:'<path d="M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5"/>',arrow:'<path d="M4 12h16 m-5-5 5 5-5 5"/>',up:'<path d="m3 16 7-7 4 4 7-9 M15 4h6v6"/>',warning:'<path d="M12 3 2 21h20L12 3Z M12 9v5 M12 17v.2"/>',close:'<path d="m6 6 12 12 M6 18 18 6"/>',side:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/>',big:'<path d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m3 18 5-5 4 4 3-3 6 6"/>',link:'<path d="m9 15 6-6 M7 14l-2 2a3 3 0 0 0 4 4l4-4 M11 8l4-4a3 3 0 0 1 4 4l-2 2"/>'};
 icons.manual = '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5 M8 7h7 M8 11h7"/>';

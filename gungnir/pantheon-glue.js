@@ -3,11 +3,11 @@
    ① 이름 동그라미 글자 ② 로그아웃(PantheonTop.onLogout) ③ 색 머리 숫자 3개 를 붙인다.
    쓰는 법: <script type="module" src="pantheon-glue.js" data-app="ygg|gungnir|sindri" data-sb="<주소>" data-key="<공개 키>" data-kit="./pantheon-kit/"></script>
    공개 키(publishable)만 받는다. 숫자는 모두 「내」 기준이고, 읽지 못하면 「–」로 둔다. */
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { pantheonClient } from './pantheon-auth.js';   // 12-13 로그인 통일
 
 const tag = document.querySelector('script[src*="pantheon-glue.js"]');
 const APP = tag.dataset.app, KIT = tag.dataset.kit || './pantheon-kit/';
-const SB = createClient(tag.dataset.sb, tag.dataset.key);
+const SB = pantheonClient(tag.dataset.sb, tag.dataset.key);
 const DASH = '–';
 
 const kstMonthStart = () => { const k = new Date(Date.now() + 9 * 3600e3); return new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), 1) - 9 * 3600e3).toISOString(); };
