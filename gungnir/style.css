@@ -739,6 +739,17 @@ dialog.olx .ol-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.
 .ref-opt:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px rgba(40,85,65,.18);background:#f6faf7}
 .ref-opt input{accent-color:var(--accent)}
 .ref-opt-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mm-pick{display:flex;flex-direction:column;gap:8px}
+.mm-count{margin:0;font-size:var(--text-body,14px);color:var(--ink)}
+.mm-wait{margin:0;color:var(--ink-muted,var(--muted))}
+.mm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:360px;overflow:auto;padding:2px}
+.mm-card{margin:0;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.mm-card img,.mm-noimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eef2f0}
+.mm-card figcaption{padding:8px 10px 2px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.mm-card figcaption b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-card figcaption small{font-size:12px;color:var(--ink-muted,var(--muted));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-id{font-size:12px;color:var(--ink-muted,var(--muted))}
+.mm-card .text-btn{align-self:flex-end;margin:0 8px 8px;min-height:32px}
 .ref-opt-body b{font-size:var(--text-body);line-height:1.4}
 .ref-opt-body small{font-size:var(--text-meta);color:var(--ink-muted)}
 .ref-opt-fmt{font-size:13px;color:#3d4a43;line-height:1.55}

@@ -18,6 +18,13 @@ const HANDOFF = (() => {
   if (q.has('go')) { q.delete('go'); const s = q.toString(); try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch {} }
   return {on, go: go.replace(/[^\w\-/]/g, '')};
 })();
+// 12-14 미미르 「궁니르에서 쓰기」 → ?ref=PW-K08,PW-K (대표님 12/07 인수인계) — 로그인을 거쳐도 남게 이 탭 sessionStorage 에 두고 주소에서는 바로 지운다
+(() => {
+  const q = new URLSearchParams(location.search); if (!q.has('ref')) return;
+  const tags = [...new Set((q.get('ref') || '').match(/\bPW-[A-Z][A-Z0-9]{0,6}\b/gi) || [])].map(x => x.toUpperCase()).slice(0, 20);
+  if (tags.length) try { sessionStorage.setItem('pt_mimir_ref', JSON.stringify(tags)); } catch {}
+  q.delete('ref'); const s = q.toString(); try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch {}
+})();
 // 비밀번호 재설정 메일 링크로 들어왔는지 — supabase 가 주소를 읽어 지우기 전에 본다 (헤임달과 같은 방식)
 let RECOVERY = /type=recovery/.test(location.hash || '');
 // 이미 쓴·만료된 메일 링크로 들어오면 주소에 error_code 만 붙어 온다 — 아무 안내 없이 로그인 화면만 뜨던 것 (11-03 정원하 대표님이 오전 메일 링크를 다시 누르심)
@@ -3882,7 +3889,7 @@ async function openProposal(id, keep) {
   showDrawer(`${pAvatar(p)}<h2>${esc(pTitle(p))}</h2><span class="detail-sub">${p.mode === 'single' ? '단독 제안' : '콜라보 제안'} · ${esc(p.recipient || '수신사 미정')}${propSub(p) ? ' · ' + esc(propSub(p)) : ''}</span>${d.concepts ? `<div class="drawer-actions"><button class="button" id="prop-more">${icon('plus')} 같은 IP로 다른 컨셉 제안서 생성</button></div>` : ''}
   <ol class="pv-steps" aria-label="진행 단계">${stages}</ol>
   <div class="pv-grid"><div class="pv-col">${action}${done}${refs ? `<div class="detail-block pv-refs"><h3>자료</h3>${refs}</div>` : ''}</div>
-  <div class="pv-col pv-side"><div class="detail-block"><h3>기본 정보 <button class="text-btn" type="button" id="pv-info-edit">수정</button></h3><div class="detail-row"><span>IP</span><b>${ent(p.ip_a_id, p.ip_a_name)}</b></div>${p.mode === 'collab' ? `<div class="detail-row"><span>파트너 IP</span><b>${p.ip_b_name ? ent(p.ip_b_id, p.ip_b_name) : '궁니르 봇 추천 후 선택'}</b></div>` : ''}<div class="detail-row"><span>수신사</span><b>${esc(p.recipient || '—')}</b></div><div class="detail-row"><span>기안자</span><b>${esc(memberName(p.created_by) || '궁니르 봇')} · ${esc(ymd(p.created_at))}</b></div><div class="detail-row"><span>레퍼런스 포맷</span><b>${ref ? `${esc(refName(ref))} <button type="button" class="text-btn" data-ref-pdf="${ref.id}">확인하기</button>` : '—'}</b></div><div class="detail-row"><span>현재 상태</span><b>${pPill(p)}</b></div>${p.note ? `<p>${esc(p.note)}</p>` : ''}</div>
+  <div class="pv-col pv-side"><div class="detail-block"><h3>기본 정보 <button class="text-btn" type="button" id="pv-info-edit">수정</button></h3><div class="detail-row"><span>IP</span><b>${ent(p.ip_a_id, p.ip_a_name)}</b></div>${p.mode === 'collab' ? `<div class="detail-row"><span>파트너 IP</span><b>${p.ip_b_name ? ent(p.ip_b_id, p.ip_b_name) : '궁니르 봇 추천 후 선택'}</b></div>` : ''}<div class="detail-row"><span>수신사</span><b>${esc(p.recipient || '—')}</b></div><div class="detail-row"><span>기안자</span><b>${esc(memberName(p.created_by) || '궁니르 봇')} · ${esc(ymd(p.created_at))}</b></div><div class="detail-row"><span>레퍼런스 포맷</span><b>${ref ? `${esc(refName(ref))} <button type="button" class="text-btn" data-ref-pdf="${ref.id}">확인하기</button>` : '—'}</b></div>${p.data?.mimir_refs?.length ? `<div class="detail-row"><span>미미르 참고 장</span><b>${p.data.mimir_refs.length}장 · ${esc(p.data.mimir_refs.slice(0, 4).join(', '))}${p.data.mimir_refs.length > 4 ? ' 외' : ''}</b></div>` : ''}<div class="detail-row"><span>현재 상태</span><b>${pPill(p)}</b></div>${p.note ? `<p>${esc(p.note)}</p>` : ''}</div>
   ${flowPanel(p)}
   <div class="detail-block"><h3>공개 범위</h3><div class="detail-row"><span>보기</span><b>${p.visibility === 'private' ? `<span class="pill">${visLabel(p)}</span>` : '궁니르 전체'}</b></div>${p.visibility === 'private' && me && p.created_by === me.id ? `<div class="drawer-actions"><button class="button" id="pv-share">궁니르 전체에 공유</button></div>` : ''}${me && (p.created_by === me.id || isAdmin) ? `<div class="drawer-actions"><button class="button danger" id="pv-delete">프로젝트 삭제</button></div>` : ''}</div>
   ${pvEnd(p)}
@@ -4299,7 +4306,43 @@ function autoFold(p, fold) {
   return fold('자동 선택 기록', L.map(x => x.step === 'partner' ? '파트너 IP' : '컨셉').join(' · '), `<div class="detail-block">${part ? row(part) + pc : ''}${con ? row(con) + cc : ''}</div>`);
 }
 
-function studioProjectModal(p) {
+// 12-14 미미르 장 → 궁니르 레퍼런스 칸. 장 이름표(PW-K08)는 그 장, 덱 이름표(PW-K)는 덱 전체를 쪽 순서로. 볼 수 있는지는 미미르 쪽 권한 그대로(임직원만)
+const mimirTagsOf = v => [...new Set((Array.isArray(v) ? v.join(' ') : String(v || '')).match(/\bPW-[A-Z][A-Z0-9]{0,6}\b/gi) || [])].map(x => x.toUpperCase()).slice(0, 20);
+async function mimirResolve(tags) {
+  const want = mimirTagsOf(tags); if (!want.length) return {pages: [], miss: []};
+  const mm = SB.schema('mimir'), cols = 'id,deck,page,type,label,image';
+  const one = await mm.from('refs').select(cols).in('id', want); if (one.error) throw one.error;
+  const hits = one.data || [], codes = want.filter(x => !hits.some(r => r.id === x)).map(x => x.slice(3));
+  let decks = [];
+  if (codes.length) { const r = await mm.from('refs').select(cols).in('deck', codes).order('deck').order('page'); if (r.error) throw r.error; decks = r.data || []; }
+  const dn = [...new Set([...hits, ...decks].map(r => r.deck))];
+  const nm = dn.length ? await mm.from('decks').select('code,name,hidden').in('code', dn) : {data: []};
+  if (nm.error) throw nm.error;
+  const name = new Map((nm.data || []).filter(d => !d.hidden).map(d => [d.code, d.name]));
+  const out = [], miss = [];
+  for (const x of want) {
+    const h = hits.find(r => r.id === x), got = h ? [h] : decks.filter(r => 'PW-' + r.deck === x);
+    if (!got.length || !got.every(r => name.has(r.deck))) { miss.push(x); continue; }
+    got.forEach(r => { if (!out.some(o => o.id === r.id)) out.push({...r, deck_name: name.get(r.deck)}); });
+  }
+  const pages = out.slice(0, 60);
+  const sg = pages.length ? await SB.storage.from('mimir').createSignedUrls(pages.map(r => r.image), 3600) : {data: []};
+  const url = new Map((sg.data || []).filter(x => x.path && x.signedUrl).map(x => [x.path, x.signedUrl]));
+  return {pages: pages.map(r => ({...r, url: url.get(r.image) || ''})), miss, cut: out.length - pages.length};
+}
+const mimirErr = e => { const m = String(e?.message || e || ''); return /permission|42501/i.test(m) ? '미미르는 판테온 승인 임직원만 볼 수 있습니다.' : /schema|PGRST106/i.test(m) ? '미미르를 지금 열 수 없습니다. 잠시 후 다시 시도해 주세요.' : '미미르 장을 불러오지 못했습니다: ' + m; };
+// 로그인 뒤 미미르에서 넘어온 이름표가 있으면 새 프로젝트 창을 그 장들로 연다
+async function mimirIntake() {
+  let tags = []; try { tags = JSON.parse(sessionStorage.getItem('pt_mimir_ref') || '[]'); sessionStorage.removeItem('pt_mimir_ref'); } catch {}
+  if (!tags.length) return;
+  if (!studioCan) return toast('궁니르 사용 권한이 없어 미미르 장을 넘기지 못했습니다. AX팀에 문의해 주세요.');
+  if (page !== 'studio' || studio.tab !== 'projects') { page = 'studio'; studio.tab = 'projects'; try { history.replaceState(null, '', location.pathname + location.search + '#studio'); } catch {} render(); }
+  for (let i = 0; i < 100 && !studio.list && !studio.err; i++) await new Promise(r => setTimeout(r, 150));
+  studioProjectModal(null, {mimir: tags});
+}
+
+function studioProjectModal(p, opt = {}) {
+  const mimirInit = opt.mimir || p?.data?.mimir_refs || [];
   const refs = studio.refs || [], def = p?.ref_id || refs.find(r => r.is_default)?.id || refs[0]?.id || '';
   const names = entities().filter(e => !e.hidden).map(e => `<option value="${esc(e.name)}">`).join('');
   const lockIp = !!p && p.stage > 2, dis = lockIp ? 'disabled' : '';
@@ -4309,6 +4352,7 @@ function studioProjectModal(p) {
   <div id="sp-b-field"><label>파트너 IP<input id="sp-b" list="sp-ents" maxlength="80" value="${esc(p?.ip_b_name || '')}" placeholder="입력하지 않으면 궁니르 봇이 후보를 추천합니다" ${dis}></label><small class="atnote" id="sp-b-note"></small></div>
   <label>수신사<input id="sp-to" list="sp-ents" maxlength="80" value="${esc(p?.recipient || '')}" placeholder="예: SM엔터테인먼트"></label>
   <div class="field"><span class="flabel">레퍼런스 포맷</span>${refs.length ? `<div class="ref-pick" role="radiogroup" aria-label="레퍼런스 포맷">${refs.map(r => `<label class="ref-opt"><input type="radio" name="sp-ref" value="${r.id}" ${r.id === def ? 'checked' : ''}><span class="ref-opt-body"><b>${esc(refName(r))}${r.is_default ? ' <span class="pill good">기본</span>' : ''}</b><small>${esc([refType(r), r.recipient, r.profile?.page_count ? r.profile.page_count + '페이지' : ''].filter(Boolean).join(' · '))}</small><span class="ref-opt-fmt">${esc(refFormat(r))}</span><button type="button" class="text-btn" data-ref-pdf="${r.id}">레퍼런스 확인하기</button></span></label>`).join('')}</div>` : '<p class="muted-box">등록된 레퍼런스가 없습니다. 레퍼런스 탭에서 먼저 등록해 주세요.</p>'}</div>
+  ${mimirInit.length ? `<div class="field"><span class="flabel">미미르 참고 장</span><div id="sp-mimir" class="mm-pick"><p class="mm-wait">미미르에서 장을 불러오는 중입니다<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p></div><small class="atnote">배치·글자 위계·정보 순서만 참고하고, 그림·문구·로고·브랜드 색은 쓰지 않습니다.</small></div>` : ''}
   <div class="field"><span class="flabel">강조색</span><div class="accent-pick"><label><input type="radio" name="sp-acc" value="" ${p?.data?.accent ? '' : 'checked'}> 클로드 추천</label><label><input type="radio" name="sp-acc" value="pick" ${p?.data?.accent ? 'checked' : ''}> 직접 선택 <input type="color" id="sp-color" value="${esc(p?.data?.accent || '#E0245E')}"></label></div><small class="atnote">클로드 추천을 선택하면 컨셉과 두 IP의 분위기에 맞춰 궁니르 봇이 지정합니다. 초안 생성 후에도 변경할 수 있습니다.</small></div>
   <label>메모<input id="sp-note" maxlength="300" value="${esc(p?.note || '')}" placeholder="예: 최초 제안 · 팝업 중심"></label>
   ${p ? '' : `<div class="field"><span class="flabel">공개 범위</span><div class="seg-pick"><label><input type="radio" name="sp-vis" value="team" checked> 궁니르 전체 <small>모든 궁니르 사용자</small></label><label><input type="radio" name="sp-vis" value="private"> 나만 보기 <small>시험용 · 나중에 공유 가능</small></label></div></div>
@@ -4318,6 +4362,18 @@ function studioProjectModal(p) {
     const pr = $('[data-fl-row=partner]'); if (pr) pr.hidden = !collab || !!$('#sp-b').value.trim(); };
   $$('input[name=sp-mode]').forEach(r => r.onchange = sync); sync();
   if (!p) { flowBind($('#sp-form')); $('#sp-b').addEventListener('input', sync); }
+  let mimirSel = null;     // null = 손대지 않음(불러오지 못했을 때 저장된 값 그대로) · 배열 = 저장할 장 이름표
+  if (mimirInit.length) {
+    const box = $('#sp-mimir');
+    const draw = (pages, miss) => {
+      const keep = pages.filter(r => mimirSel.includes(r.id));
+      box.innerHTML = (keep.length ? `<p class="mm-count">${keep.length}장을 레퍼런스로 함께 씁니다.</p><div class="mm-grid">${keep.map(r => `<figure class="mm-card">${r.url ? `<img src="${esc(r.url)}" alt="" loading="lazy">` : '<span class="mm-noimg"></span>'}<figcaption><b>${esc(r.deck_name)} ${r.page}쪽</b><small>${esc([r.type, r.label].filter(Boolean).join(' · '))}</small><span class="mm-id">${esc(r.id)}</span></figcaption><button type="button" class="text-btn" data-mm-out="${esc(r.id)}" aria-label="${esc(r.id)} 빼기">빼기</button></figure>`).join('')}</div>` : '<p class="mm-count">참고할 미미르 장을 모두 뺐습니다.</p>')
+        + (miss.length ? `<p class="err">미미르에서 찾지 못한 이름표: ${esc(miss.join(', '))}</p>` : '');
+      box.querySelectorAll('[data-mm-out]').forEach(b => b.onclick = () => { mimirSel = mimirSel.filter(x => x !== b.dataset.mmOut); $('#modal').dataset.dirty = '1'; draw(pages, miss); });
+    };
+    mimirResolve(mimirInit).then(r => { if (!document.body.contains(box)) return; mimirSel = r.pages.map(x => x.id); draw(r.pages, r.miss); })
+      .catch(e => { if (document.body.contains(box)) box.innerHTML = `<p class="err">${esc(mimirErr(e))}</p>`; });
+  }
   $('#sp-color').oninput = () => { $('input[name=sp-acc][value=pick]').checked = true; };
   const note = (inp, out) => { const e = entityByName($(inp).value); $(out).innerHTML = $(inp).value.trim() ? (e ? `<b>등록된 연락처 있음</b> · 이그드라실 엔티티 「${esc(e.name)}」(${esc(e.type)})와 연결됩니다${contactsOf(e).length ? ` · 등록된 담당자 ${contactsOf(e).length}명` : ''}` : '<span class="err">등록된 연락처 없음</span> · 이그드라실 엔티티에 등록되지 않은 IP입니다. 이름 그대로 진행합니다.') : ''; };
   if (!lockIp) ['#sp-a', '#sp-b'].forEach((s, i) => { $(s).oninput = () => note(s, i ? '#sp-b-note' : '#sp-a-note'); note(s, i ? '#sp-b-note' : '#sp-a-note'); });
@@ -4344,6 +4400,7 @@ function studioProjectModal(p) {
     const btn = $('#sp-form [type=submit]'); btn.disabled = true;
     const cur = p ? (await SB.from('pt_proposal').select('data').eq('id', p.id).single()).data?.data || p.data : {};   // 봇이 그사이 쓴 data 를 덮지 않게 최신본에 강조색만 얹음
     const row = {...(lockIp ? {} : {mode, ip_a_name: ea?.name || a, ip_a_id: ea?.id || null, ip_b_name: eb?.name || b, ip_b_id: eb?.id || null}), recipient: $('#sp-to').value.trim(), ref_id: $('input[name="sp-ref"]:checked')?.value || null, note: $('#sp-note').value.trim(), data: {...(cur || {}), accent: $('input[name=sp-acc]:checked').value === 'pick' ? $('#sp-color').value.toUpperCase() : ''}};
+    if (mimirSel) { const {mimir_refs, ...rest} = row.data; row.data = mimirSel.length ? {...rest, mimir_refs: mimirSel} : rest; }
     let start = 2, fl = null;
     if (!p) {
       fl = readFlow($('#sp-form'));
@@ -4360,7 +4417,7 @@ function studioProjectModal(p) {
     const { data, error } = await q;
     if (error) { btn.disabled = false; $('#sp-error').textContent = '저장하지 못했습니다: ' + error.message; return; }
     if (!p && start > 2) { const j = await SB.from('pt_proposal_job').insert({proposal_id: data.id, kind: JOB_OF[start], input: {}}); if (j.error) await SB.from('pt_proposal').update({stage: 2, status: 'waiting'}).eq('id', data.id); }
-    await proposalEvent(data.id, p ? '기본 정보를 수정했습니다' : `프로젝트를 생성했습니다 (${mode === 'single' ? '단독' : '콜라보'} 제안 · ${FLOW_PRESET[fl.preset]?.[0] || '직접 설정'})${start > 2 ? ` → ${STAGES[start - 1]} 시작` : ''}`);
+    await proposalEvent(data.id, p ? '기본 정보를 수정했습니다' : `프로젝트를 생성했습니다 (${mode === 'single' ? '단독' : '콜라보'} 제안 · ${FLOW_PRESET[fl.preset]?.[0] || '직접 설정'}${mimirSel?.length ? ` · 미미르 참고 장 ${mimirSel.length}장` : ''})${start > 2 ? ` → ${STAGES[start - 1]} 시작` : ''}`);
     $('#modal').close(); studio.list = null; await loadStudio(); openProposal(data.id); toast(p ? '기본 정보를 수정했습니다.' : '프로젝트를 생성했습니다.');
   };
 }
@@ -5479,6 +5536,7 @@ async function start() {
   const [h, id] = location.hash.slice(1).split('/'); page = h && !h.includes('=') ? h : APP === 'gungnir' ? 'studio' : 'home'; render();
   if (id) openRoute(page, id);
   if (APP === 'gungnir' && h === 'tour' && studioCan) setTimeout(tourStart, 300);     // 주소 끝 #tour 로 시연 모드 바로 시작
+  if (APP === 'gungnir') mimirIntake();
 }
 
 $('#search-icon').innerHTML = icon('search'); $('#bell-icon').innerHTML = icon('bell');
